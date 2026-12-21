@@ -1,5 +1,3 @@
-MaintTrack_Pro_Cloud.html
-100%
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,26 +9,12 @@ MaintTrack_Pro_Cloud.html
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #162032;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #38bdf8;
-      --vehicle: #f59e0b;
-      --plant: #22c55e;
-      --marketing: #a855f7;
-      --danger: #ef4444;
-      --ok: #10b981;
+      --bg: #0f172a; --card: #1e293b; --card-2: #162032; --text: #f8fafc; --muted: #94a3b8;
+      --border: #334155; --accent: #38bdf8; --vehicle: #f59e0b; --plant: #22c55e;
+      --marketing: #a855f7; --danger: #ef4444; --ok: #10b981;
     }
     body.light {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --card-2: #f8fafc;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
+      --bg: #f1f5f9; --card: #ffffff; --card-2: #f8fafc; --text: #0f172a; --muted: #475569; --border: #cbd5e1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; }
@@ -90,10 +74,11 @@ MaintTrack_Pro_Cloud.html
     </div>
     <div class="actions">
       <button class="sync-btn" onclick="pullFromSheet(true)">Sync Now</button>
+      <button class="primary" onclick="pushToSheet()">Push Excel Data to Sheet</button>
       <button onclick="toggleTheme()">Theme</button>
       <button class="pdf-btn" onclick="exportPDF()">Export PDF Report</button>
       <button onclick="exportCSV()">Export CSV</button>
-      <button class="danger" onclick="resetDemo()">Reset Demo</button>
+      <button class="danger" onclick="reloadExcelOnly()">Reload Excel Data</button>
     </div>
   </header>
 
@@ -116,7 +101,7 @@ MaintTrack_Pro_Cloud.html
     <form id="expenseForm" class="form-grid">
       <input type="hidden" id="editId" />
       <input type="date" id="date" required />
-      <input type="text" id="invoiceNo" placeholder="Invoice No. (e.g. INV-2026-104)" required />
+      <input type="text" id="invoiceNo" placeholder="Invoice No. (e.g. INV-8118)" />
       <select id="groupType" onchange="syncOptions()">
         <option value="Vehicle">Vehicle Maintenance</option>
         <option value="Plant">Factory Machinery (Plants 1–3)</option>
@@ -129,14 +114,15 @@ MaintTrack_Pro_Cloud.html
         <option value="Plant 3">Plant 3</option>
         <option value="Marketing">Marketing</option>
       </select>
-      <select id="category"></select>
+      <input type="text" id="category" list="categoryList" placeholder="Category (type or pick)" required />
+      <datalist id="categoryList"></datalist>
       <input type="text" id="breakdownReason" list="breakdownList" placeholder="Fault / Breakdown (type or pick)" required />
       <datalist id="breakdownList"></datalist>
       <input type="text" id="item" placeholder="Machine / Vehicle / Item" required />
-      <input type="number" id="amount" placeholder="Amount (LKR)" min="1" step="0.01" required />
+      <input type="number" id="amount" placeholder="Amount (LKR)" min="0" step="0.01" required />
       <button type="submit" class="primary" id="submitBtn">Save &amp; Sync</button>
     </form>
-    <div class="hint">Fault / Breakdown box eke type karanna puluwan — aluth faults auto-save wenawa. Save kalama Google Sheet ekata push wenawa.</div>
+    <div class="hint">Contains <strong>only</strong> your Excel entries (no demo data). Click <strong>Push Excel Data to Sheet</strong> to replace Sheet contents.</div>
   </section>
 
   <section class="charts" id="chartsSection">
@@ -168,14 +154,8 @@ MaintTrack_Pro_Cloud.html
       <table>
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Invoice No.</th>
-            <th>Type</th>
-            <th>Cost Center</th>
-            <th>Category</th>
-            <th>Fault / Breakdown</th>
-            <th>Item</th>
-            <th>Amount (LKR)</th>
+            <th>Date</th><th>Invoice No.</th><th>Type</th><th>Cost Center</th>
+            <th>Category</th><th>Fault / Breakdown</th><th>Item</th><th>Amount (LKR)</th>
             <th class="no-print">Actions</th>
           </tr>
         </thead>
@@ -188,93 +168,57 @@ MaintTrack_Pro_Cloud.html
 
 <script>
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzUFpQ6dgtBnrkpymuOQTnNLU3m3kTdA-5rw2Hlzzx6TrgUPj9xPgUSW68FFPb5uU53/exec";
-const CACHE_KEY = "mainttrack_sola_cloud_cache_v1";
-const CUSTOM_FAULTS_KEY = "mainttrack_sola_custom_faults_v1";
+const CACHE_KEY = "mainttrack_sola_cloud_cache_v4";
 
 const CATS = {
-  Vehicle: ["Tyres & Alignment", "Engine Oil & Filters", "Hydraulics & Brakes", "Battery & Electrical"],
-  Plant: ["Gearbox & Bearings", "Motors & VFD", "Pumps & Valves", "Preventive Service"],
-  Marketing: ["Display & Signage", "Promo Vehicles/Gear", "Event Equipment", "Office/Field Repairs"]
-};
-
-const DEFAULT_FAULTS = {
   Vehicle: [
-    "Hydraulic Seal / Hose Leak",
-    "Wheel Bearing Failure",
-    "Brake Pad / Disc Wear",
-    "Tyre Puncture / Blowout",
-    "Battery / Alternator Fault",
-    "Scheduled Service"
+    "Full Service", "Tyres & Alignment", "Engine Oil & Filters", "Hydraulics & Brakes",
+    "Battery & Electrical", "Suspension & Bearings", "Steering & Hoses", "Clutch & Gearbox",
+    "Cooling & Radiator", "Body & Paint", "Inspection & Emission"
   ],
   Plant: [
-    "Bearing Seizure / Noise",
-    "Gearbox Oil Leak / Wear",
-    "Motor Overheating / Burnout",
-    "VFD Trip / Fault Code",
-    "Shaft Seal / Valve Leakage",
-    "Belt / Coupling Snap",
-    "Sensor / Contactor Failure",
-    "Preventive PM"
+    "Gearbox & Bearings", "Motors & VFD", "Pumps & Valves", "Preventive Service",
+    "Agitators & Mixers", "Pneumatics & Compressors", "PLC & HMI / Sensors", "Heating & Gas Lines",
+    "Welding & Fabrication", "Conveyors & Belts", "Seals & Gaskets", "Electrical Panel"
   ],
   Marketing: [
-    "Frame / U-Channel Damage",
-    "Lighting / LED Failure",
-    "Transport / Handling Damage",
-    "Banner / Signage Wear",
-    "Routine Refurbishment"
+    "Display & Signage", "Promo Vehicles/Gear", "Event Equipment", "Office/Field Repairs",
+    "Banner & Printing", "Lighting & LED", "Frames & Cladding", "Installation & Labour"
   ]
 };
 
-const DEMO = [
-  { id: 1, date: "2026-12-02", invoiceNo: "INV-2026-081", groupType: "Vehicle", costCenter: "Vehicle Fleet", category: "Hydraulics & Brakes", breakdownReason: "Hydraulic Seal / Hose Leak", item: "Soosung SBR 15 Reach Truck Seal Kit", amount: 85000 },
-  { id: 2, date: "2026-12-05", invoiceNo: "INV-2026-084", groupType: "Plant", costCenter: "Plant 1", category: "Gearbox & Bearings", breakdownReason: "Belt / Coupling Snap", item: "5000L Mixer Coupling", amount: 142000 },
-  { id: 3, date: "2026-12-09", invoiceNo: "INV-2026-089", groupType: "Plant", costCenter: "Plant 2", category: "Motors & VFD", breakdownReason: "VFD Trip / Fault Code", item: "11kW ATV340 Drive Check", amount: 64000 },
-  { id: 4, date: "2026-12-12", invoiceNo: "INV-2026-092", groupType: "Plant", costCenter: "Plant 3", category: "Pumps & Valves", breakdownReason: "Shaft Seal / Valve Leakage", item: "Transfer Valve Service", amount: 49500 },
-  { id: 5, date: "2026-12-16", invoiceNo: "INV-2026-097", groupType: "Marketing", costCenter: "Marketing", category: "Display & Signage", breakdownReason: "Frame / U-Channel Damage", item: "Showroom Frame Repair", amount: 38000 }
+const EXCEL_DATA = [
+  { "id": 1001, "date": "2026-12-01", "invoiceNo": "INV-8118", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "DAI-0029 (Dimo Batta)", "amount": 21345.0 },
+  { "id": 1002, "date": "2026-12-01", "invoiceNo": "INV-8114", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "62-3120 (Dolphin Van)", "amount": 23705.0 },
+  { "id": 1003, "date": "2026-12-01", "invoiceNo": "INV-8433", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "DAI-0030 (Layland Dost)", "amount": 20170.0 },
+  { "id": 1004, "date": "2026-12-01", "invoiceNo": "INV-8115", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "DAI-0031 (Layland Dost)", "amount": 20765.0 },
+  { "id": 1005, "date": "2026-12-03", "invoiceNo": "INV-8119", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "DAI-0031 (Layland Dost)", "amount": 24545.0 },
+  { "id": 1006, "date": "2026-12-04", "invoiceNo": "", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Janaka motors", "item": "BKA-3553 (Bajaj CT 100)", "amount": 8100.0 },
+  { "id": 1007, "date": "2026-12-08", "invoiceNo": "", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Hydraulics & Brakes", "breakdownReason": "Suspension & bearings / brakes / steering — Master mech", "item": "LH-3323 (Nissan Atlas)", "amount": 47500.0 },
+  { "id": 1008, "date": "2026-12-02", "invoiceNo": "CHIN26-7406", "groupType": "Marketing", "costCenter": "Marketing", "category": "Display & Signage", "breakdownReason": "Display — Alugreat", "item": "Showroom banner macking", "amount": 4735.0 },
+  { "id": 1009, "date": "2026-12-03", "invoiceNo": "AGAL26-1751", "groupType": "Marketing", "costCenter": "Marketing", "category": "Display & Signage", "breakdownReason": "Display — Alugreat", "item": "Showroom banner macking", "amount": 15167.75 },
+  { "id": 1010, "date": "2026-12-03", "invoiceNo": "", "groupType": "Marketing", "costCenter": "Marketing", "category": "Display & Signage", "breakdownReason": "Display — Suranga", "item": "Showroom banner macking", "amount": 265000.0 }
 ];
 
 let records = loadCache();
-let customFaults = loadCustomFaults();
 let trendChart, splitChart;
 
 function setSyncState(mode, text) {
-  const dot = document.getElementById("syncDot");
-  const label = document.getElementById("syncStatus");
-  dot.className = "dot " + mode;
-  label.textContent = text;
+  document.getElementById("syncDot").className = "dot " + mode;
+  document.getElementById("syncStatus").textContent = text;
 }
-
 function markSyncedTime() {
   document.getElementById("lastSyncTime").textContent = "Last sync: " + new Date().toLocaleTimeString();
 }
-
 function loadCache() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
-    return raw ? JSON.parse(raw) : structuredClone(DEMO);
-  } catch { return structuredClone(DEMO); }
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Array.isArray(parsed) && parsed.length ? parsed : structuredClone(EXCEL_DATA);
+  } catch { return structuredClone(EXCEL_DATA); }
 }
-
-function saveCache() {
-  localStorage.setItem(CACHE_KEY, JSON.stringify(records));
-}
-
-function loadCustomFaults() {
-  try {
-    const d = JSON.parse(localStorage.getItem(CUSTOM_FAULTS_KEY));
-    return {
-      Vehicle: Array.isArray(d?.Vehicle) ? d.Vehicle : [],
-      Plant: Array.isArray(d?.Plant) ? d.Plant : [],
-      Marketing: Array.isArray(d?.Marketing) ? d.Marketing : []
-    };
-  } catch { return { Vehicle: [], Plant: [], Marketing: [] }; }
-}
-
-function saveCustomFaults() {
-  localStorage.setItem(CUSTOM_FAULTS_KEY, JSON.stringify(customFaults));
-}
-
-function fmt(n) { return "LKR " + Number(n || 0).toLocaleString("en-LK", { maximumFractionDigits: 0 }); }
+function saveCache() { localStorage.setItem(CACHE_KEY, JSON.stringify(records)); }
+function fmt(n) { return "LKR " + Number(n || 0).toLocaleString("en-LK", { maximumFractionDigits: 2 }); }
 
 async function pullFromSheet(showToast = false) {
   setSyncState("sync", "Syncing from Google Sheet...");
@@ -282,7 +226,7 @@ async function pullFromSheet(showToast = false) {
     const res = await fetch(SHEET_API_URL + "?t=" + Date.now(), { cache: "no-store" });
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    if (Array.isArray(data.records)) {
+    if (Array.isArray(data.records) && data.records.length > 0) {
       records = data.records.map(r => ({
         id: Number(r.id) || Date.now(),
         date: String(r.date || "").slice(0, 10),
@@ -298,16 +242,19 @@ async function pullFromSheet(showToast = false) {
       render();
       markSyncedTime();
       setSyncState("ok", showToast ? "Synced with Google Sheet!" : "Connected — Live Cloud Sync Active");
+    } else {
+      render();
+      setSyncState("ok", "Sheet is empty — showing Excel data (click Push Excel Data to Sheet)");
     }
   } catch (err) {
-    setSyncState("err", "Offline / Cache mode (Sheet pull failed)");
+    setSyncState("err", "Offline / Cache mode — showing Excel data");
     render();
   }
 }
 
 async function pushToSheet() {
   saveCache();
-  setSyncState("sync", "Saving to Google Sheet...");
+  setSyncState("sync", "Pushing Excel records to Google Sheet...");
   try {
     const res = await fetch(SHEET_API_URL, {
       method: "POST",
@@ -316,75 +263,53 @@ async function pushToSheet() {
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
     markSyncedTime();
-    setSyncState("ok", "Saved & Synced to Google Sheet");
+    setSyncState("ok", "Pushed & Synced Excel data to Google Sheet!");
   } catch (err) {
-    setSyncState("err", "Saved locally — Sheet sync pending (check internet/access)");
+    setSyncState("err", "Saved locally — Sheet push failed");
   }
 }
 
-function getFaultsForGroup(g) {
-  const fromRecords = records.filter(r => r.groupType === g && r.breakdownReason).map(r => r.breakdownReason);
-  return [...new Set([...(DEFAULT_FAULTS[g] || []), ...(customFaults[g] || []), ...fromRecords])];
-}
-
-function getAllFaults() {
-  const fromRecords = records.map(r => r.breakdownReason).filter(Boolean);
-  return [...new Set([
-    ...DEFAULT_FAULTS.Vehicle, ...DEFAULT_FAULTS.Plant, ...DEFAULT_FAULTS.Marketing,
-    ...customFaults.Vehicle, ...customFaults.Plant, ...customFaults.Marketing,
-    ...fromRecords
-  ])];
-}
-
 function refreshFaultDatalists() {
-  const g = document.getElementById("groupType").value;
-  document.getElementById("breakdownList").innerHTML =
-    getFaultsForGroup(g).map(f => `<option value="${f.replace(/"/g, "&quot;")}"></option>`).join("");
-  document.getElementById("breakdownFilterList").innerHTML =
-    getAllFaults().map(f => `<option value="${f.replace(/"/g, "&quot;")}"></option>`).join("");
+  const faults = [...new Set(records.map(r => r.breakdownReason).filter(Boolean))];
+  document.getElementById("breakdownList").innerHTML = faults.map(f => `<option value="${f.replace(/"/g,"&quot;")}"></option>`).join("");
+  document.getElementById("breakdownFilterList").innerHTML = faults.map(f => `<option value="${f.replace(/"/g,"&quot;")}"></option>`).join("");
 }
 
-function syncOptions() {
+function syncOptions(preserveCategory = false) {
   const g = document.getElementById("groupType").value;
   const cc = document.getElementById("costCenter");
   if (g === "Vehicle") cc.value = "Vehicle Fleet";
   if (g === "Marketing") cc.value = "Marketing";
   if (g === "Plant" && !["Plant 1","Plant 2","Plant 3"].includes(cc.value)) cc.value = "Plant 1";
-  document.getElementById("category").innerHTML = CATS[g].map(c => `<option>${c}</option>`).join("");
-  refreshFaultDatalists();
-}
 
-function recordCustomFault(groupType, fault) {
-  const clean = fault.trim();
-  if (!clean) return;
-  const existing = new Set([...(DEFAULT_FAULTS[groupType] || []), ...(customFaults[groupType] || [])]);
-  if (!existing.has(clean)) {
-    customFaults[groupType].unshift(clean);
-    saveCustomFaults();
+  const fromRecords = records.filter(r => r.groupType === g && r.category).map(r => r.category);
+  const cats = [...new Set([...(CATS[g] || []), ...fromRecords])];
+  document.getElementById("categoryList").innerHTML =
+    cats.map(c => `<option value="${String(c).replace(/"/g, "&quot;")}"></option>`).join("");
+
+  const catInput = document.getElementById("category");
+  if (!preserveCategory && (!catInput.value || !cats.includes(catInput.value))) {
+    catInput.value = cats[0] || "";
   }
+  refreshFaultDatalists();
 }
 
 document.getElementById("expenseForm").addEventListener("submit", async e => {
   e.preventDefault();
   const editId = document.getElementById("editId").value;
-  const groupType = document.getElementById("groupType").value;
-  const breakdownReason = document.getElementById("breakdownReason").value.trim();
-  recordCustomFault(groupType, breakdownReason);
-
   const row = {
     id: editId ? Number(editId) : Date.now(),
     date: document.getElementById("date").value,
     invoiceNo: document.getElementById("invoiceNo").value.trim().toUpperCase(),
-    groupType,
+    groupType: document.getElementById("groupType").value,
     costCenter: document.getElementById("costCenter").value,
-    category: document.getElementById("category").value,
-    breakdownReason,
+    category: document.getElementById("category").value.trim() || "General",
+    breakdownReason: document.getElementById("breakdownReason").value.trim(),
     item: document.getElementById("item").value.trim(),
     amount: Number(document.getElementById("amount").value)
   };
   if (editId) records = records.map(r => r.id === row.id ? row : r);
   else records.unshift(row);
-
   e.target.reset();
   document.getElementById("editId").value = "";
   document.getElementById("submitBtn").textContent = "Save & Sync";
@@ -401,7 +326,7 @@ function editRow(id) {
   document.getElementById("date").value = r.date;
   document.getElementById("invoiceNo").value = r.invoiceNo || "";
   document.getElementById("groupType").value = r.groupType;
-  syncOptions();
+  syncOptions(true);
   document.getElementById("costCenter").value = r.costCenter;
   document.getElementById("category").value = r.category;
   document.getElementById("breakdownReason").value = r.breakdownReason || "";
@@ -409,20 +334,14 @@ function editRow(id) {
   document.getElementById("amount").value = r.amount;
   document.getElementById("submitBtn").textContent = "Update & Sync";
 }
-
 async function delRow(id) {
   records = records.filter(x => x.id !== id);
   render();
   await pushToSheet();
 }
-
-function toggleTheme() {
-  document.body.classList.toggle("light");
-  render();
-}
-
-async function resetDemo() {
-  records = structuredClone(DEMO);
+function toggleTheme() { document.body.classList.toggle("light"); render(); }
+async function reloadExcelOnly() {
+  records = structuredClone(EXCEL_DATA);
   render();
   await pushToSheet();
 }
@@ -436,101 +355,40 @@ function getFiltered() {
     (fg === "ALL" || r.groupType === fg) &&
     (fc === "ALL" || r.costCenter === fc) &&
     (!fb || (r.breakdownReason || "").toLowerCase().includes(fb)) &&
-    (!q ||
-      (r.invoiceNo || "").toLowerCase().includes(q) ||
-      r.item.toLowerCase().includes(q) ||
-      r.category.toLowerCase().includes(q) ||
-      (r.breakdownReason || "").toLowerCase().includes(q) ||
-      r.costCenter.toLowerCase().includes(q))
+    (!q || [r.invoiceNo, r.item, r.category, r.breakdownReason, r.costCenter].some(v => String(v||"").toLowerCase().includes(q)))
   );
 }
 
 function exportCSV() {
-  const rows = [["Date","Invoice_No","Type","CostCenter","Category","Fault_Breakdown","Item","Amount_LKR"],
-    ...getFiltered().map(r => [
-      r.date,
-      `"${(r.invoiceNo || "").replace(/"/g,'""')}"`,
-      r.groupType, r.costCenter, r.category,
-      `"${(r.breakdownReason || "").replace(/"/g,'""')}"`,
-      `"${r.item.replace(/"/g,'""')}"`,
-      r.amount
-    ])];
+  const rows = [["id","date","invoiceNo","groupType","costCenter","category","breakdownReason","item","amount"],
+    ...getFiltered().map(r => [r.id, r.date, r.invoiceNo, r.groupType, r.costCenter, r.category, `"${String(r.breakdownReason||"").replace(/"/g,'""')}"`, `"${String(r.item||"").replace(/"/g,'""')}"`, r.amount])];
   const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "maintenance_expenses_lkr.csv";
+  a.download = "Expenses_Excel_Only.csv";
   a.click();
 }
 
 async function exportPDF() {
   const statusEl = document.getElementById("pdfStatus");
-  statusEl.textContent = "Generating PDF report with charts...";
+  statusEl.textContent = "Generating PDF report...";
   try {
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF("l", "mm", "a4");
     const pageW = pdf.internal.pageSize.getWidth();
-    const pageH = pdf.internal.pageSize.getHeight();
     const margin = 12;
-
     const sumGroup = g => records.filter(r => r.groupType === g).reduce((a,b) => a + b.amount, 0);
     const vSum = sumGroup("Vehicle"), pSum = sumGroup("Plant"), mSum = sumGroup("Marketing");
-    const total = vSum + pSum + mSum;
-
-    pdf.setFillColor(15, 23, 42);
-    pdf.rect(0, 0, pageW, 24, "F");
-    pdf.setTextColor(255, 255, 255);
-    pdf.setFontSize(15);
-    pdf.text("MaintTrack Pro Cloud — Maintenance Expense & Analytics Report", margin, 12);
-    pdf.setFontSize(9);
-    pdf.text(`Sola Chemical Company (Pvt) Ltd | Generated: ${new Date().toLocaleString()}`, margin, 19);
-
-    pdf.setTextColor(15, 23, 42);
-    pdf.setFontSize(10);
-    pdf.text(`Grand Total: ${fmt(total)}   |   Vehicle Sum: ${fmt(vSum)}   |   Plants 1-3 Combined: ${fmt(pSum)}   |   Marketing Sum: ${fmt(mSum)}`, margin, 32);
-
+    pdf.setFillColor(15, 23, 42); pdf.rect(0, 0, pageW, 22, "F");
+    pdf.setTextColor(255,255,255); pdf.setFontSize(14);
+    pdf.text("MaintTrack Pro Cloud — Sola Chemical Company (Pvt) Ltd", margin, 14);
+    pdf.setTextColor(15,23,42); pdf.setFontSize(10);
+    pdf.text(`Total: ${fmt(vSum+pSum+mSum)} | Vehicle: ${fmt(vSum)} | Plants 1-3: ${fmt(pSum)} | Marketing: ${fmt(mSum)}`, margin, 30);
     const chartsCanvas = await html2canvas(document.getElementById("chartsSection"), { scale: 2, useCORS: true });
-    const chartImg = chartsCanvas.toDataURL("image/png");
-    const chartW = pageW - margin * 2;
-    const chartH = Math.min(82, (chartsCanvas.height * chartW) / chartsCanvas.width);
-    pdf.addImage(chartImg, "PNG", margin, 37, chartW, chartH);
-
-    let y = 37 + chartH + 8;
-    const filtered = getFiltered();
-    pdf.setFontSize(11);
-    pdf.text(`Expense Records (${filtered.length})`, margin, y);
-    y += 5;
-
-    const cols = [23, 28, 20, 27, 36, 48, 56, 30];
-    const headers = ["Date", "Invoice No.", "Type", "Cost Center", "Category", "Fault / Breakdown", "Item", "Amount (LKR)"];
-    const drawTableHeader = (posY) => {
-      pdf.setFillColor(30, 41, 59);
-      pdf.rect(margin, posY, pageW - margin * 2, 7, "F");
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFontSize(8);
-      let x = margin + 1.5;
-      headers.forEach((h, i) => { pdf.text(h, x, posY + 4.8); x += cols[i]; });
-      return posY + 7;
-    };
-
-    y = drawTableHeader(y);
-    pdf.setTextColor(15, 23, 42);
-    pdf.setFontSize(7.8);
-
-    filtered.forEach((r, idx) => {
-      if (y > pageH - 14) { pdf.addPage(); y = drawTableHeader(14); pdf.setTextColor(15, 23, 42); }
-      if (idx % 2 === 1) { pdf.setFillColor(241, 245, 249); pdf.rect(margin, y, pageW - margin * 2, 6.5, "F"); }
-      const rowVals = [r.date, r.invoiceNo || "-", r.groupType, r.costCenter, r.category, r.breakdownReason || "-", r.item, Number(r.amount).toLocaleString("en-LK")];
-      let x = margin + 1.5;
-      rowVals.forEach((val, i) => { pdf.text(String(val).slice(0, i === 6 ? 34 : 28), x, y + 4.5); x += cols[i]; });
-      y += 6.5;
-    });
-
+    pdf.addImage(chartsCanvas.toDataURL("image/png"), "PNG", margin, 35, pageW - margin*2, 72);
     pdf.save("MaintTrack_Pro_Cloud_Report.pdf");
-    statusEl.textContent = "PDF report downloaded (MaintTrack_Pro_Cloud_Report.pdf).";
-  } catch {
-    statusEl.textContent = "PDF fallback: opening print dialog...";
-    window.print();
-  }
+    statusEl.textContent = "PDF downloaded.";
+  } catch { window.print(); }
 }
 
 function render() {
@@ -538,37 +396,25 @@ function render() {
   const sumGroup = g => records.filter(r => r.groupType === g).reduce((a,b) => a + b.amount, 0);
   const sumCenter = c => records.filter(r => r.costCenter === c).reduce((a,b) => a + b.amount, 0);
   const vSum = sumGroup("Vehicle"), pSum = sumGroup("Plant"), mSum = sumGroup("Marketing");
-  const total = vSum + pSum + mSum;
-
-  document.getElementById("kpiTotal").textContent = fmt(total);
+  document.getElementById("kpiTotal").textContent = fmt(vSum + pSum + mSum);
   document.getElementById("kpiVehicle").textContent = fmt(vSum);
   document.getElementById("kpiPlants").textContent = fmt(pSum);
   document.getElementById("kpiMarketing").textContent = fmt(mSum);
-
   const centers = ["Vehicle Fleet", "Plant 1", "Plant 2", "Plant 3", "Marketing"];
   document.getElementById("deptCards").innerHTML = centers.map(c =>
     `<div class="card"><div class="kpi-label">${c}</div><div class="kpi-val" style="font-size:1.05rem">${fmt(sumCenter(c))}</div></div>`
   ).join("");
-
   const filtered = getFiltered();
   document.getElementById("tbody").innerHTML = filtered.map(r => {
     const cls = r.groupType === "Vehicle" ? "b-vehicle" : r.groupType === "Plant" ? "b-plant" : "b-marketing";
     return `<tr>
-      <td>${r.date}</td>
-      <td><strong>${r.invoiceNo || "-"}</strong></td>
-      <td><span class="badge ${cls}">${r.groupType}</span></td>
-      <td>${r.costCenter}</td>
-      <td>${r.category}</td>
-      <td>${r.breakdownReason || "-"}</td>
-      <td>${r.item}</td>
+      <td>${r.date}</td><td><strong>${r.invoiceNo || "-"}</strong></td>
+      <td><span class="badge ${cls}">${r.groupType}</span></td><td>${r.costCenter}</td>
+      <td>${r.category}</td><td>${r.breakdownReason || "-"}</td><td>${r.item}</td>
       <td>${fmt(r.amount)}</td>
-      <td class="no-print">
-        <button onclick="editRow(${r.id})">Edit</button>
-        <button class="danger" onclick="delRow(${r.id})">Del</button>
-      </td>
+      <td class="no-print"><button onclick="editRow(${r.id})">Edit</button> <button class="danger" onclick="delRow(${r.id})">Del</button></td>
     </tr>`;
   }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted)">No records</td></tr>`;
-
   drawCharts(vSum, pSum, mSum);
 }
 
@@ -578,7 +424,6 @@ function drawCharts(vSum, pSum, mSum) {
   const gridColor = isLight ? "rgba(15,23,42,0.1)" : "rgba(148,163,184,0.16)";
   const months = [...new Set(records.map(r => (r.date || "").slice(0,7)).filter(Boolean))].sort();
   const byMG = (m, g) => records.filter(r => (r.date || "").startsWith(m) && r.groupType === g).reduce((a,b) => a + b.amount, 0);
-
   trendChart?.destroy();
   trendChart = new Chart(document.getElementById("trendChart"), {
     type: "bar",
@@ -590,24 +435,13 @@ function drawCharts(vSum, pSum, mSum) {
         { label: "Marketing", data: months.map(m => byMG(m,"Marketing")), backgroundColor: "#a855f7" }
       ]
     },
-    options: {
-      responsive: true,
-      plugins: { title: { display: true, text: "Monthly Spend by Group (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } },
-      scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } }
-    }
+    options: { responsive: true, plugins: { title: { display: true, text: "Monthly Spend by Group (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } }, scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } }
   });
-
   splitChart?.destroy();
   splitChart = new Chart(document.getElementById("splitChart"), {
     type: "doughnut",
-    data: {
-      labels: ["Vehicles", "Plants 1–3 Combined", "Marketing"],
-      datasets: [{ data: [vSum, pSum, mSum], backgroundColor: ["#f59e0b","#22c55e","#a855f7"] }]
-    },
-    options: {
-      responsive: true,
-      plugins: { title: { display: true, text: "Total Split (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } }
-    }
+    data: { labels: ["Vehicles", "Plants 1–3 Combined", "Marketing"], datasets: [{ data: [vSum, pSum, mSum], backgroundColor: ["#f59e0b","#22c55e","#a855f7"] }] },
+    options: { responsive: true, plugins: { title: { display: true, text: "Total Split (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } } }
   });
 }
 
@@ -618,4 +452,3 @@ pullFromSheet(false);
 </script>
 </body>
 </html>
-Displaying MaintTrack_Pro_Cloud.html.
