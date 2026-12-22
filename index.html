@@ -376,19 +376,118 @@ async function exportPDF() {
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF("l", "mm", "a4");
     const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
     const margin = 12;
-    const sumGroup = g => records.filter(r => r.groupType === g).reduce((a,b) => a + b.amount, 0);
-    const vSum = sumGroup("Vehicle"), pSum = sumGroup("Plant"), mSum = sumGroup("Marketing");
-    pdf.setFillColor(15, 23, 42); pdf.rect(0, 0, pageW, 22, "F");
-    pdf.setTextColor(255,255,255); pdf.setFontSize(14);
+
+    const filtered = getFiltered();
+    const sumGroup = (list, g) => list.filter(r => r.groupType === g).reduce((a, b) => a + Number(b.amount || 0), 0);
+    const sumCenter = (list, c) => list.filter(r => r.costCenter === c).reduce((a, b) => a + Number(b.amount || 0), 0);
+
+    const vSum = sumGroup(filtered, "Vehicle");
+    const pSum = sumGroup(filtered, "Plant");
+    const mSum = sumGroup(filtered, "Marketing");
+    const gTotal = vSum + pSum + mSum;
+
+    // --- PAGE 1: Header + Summary + Charts ---
+    pdf.setFillColor(15, 23, 42);
+    pdf.rect(0, 0, pageW, 22, "F");
+    pdf.setTextColor(255, 255, 255);
+    pdf.setFontSize(14);
     pdf.text("MaintTrack Pro Cloud — Sola Chemical Company (Pvt) Ltd", margin, 14);
-    pdf.setTextColor(15,23,42); pdf.setFontSize(10);
-    pdf.text(`Total: ${fmt(vSum+pSum+mSum)} | Vehicle: ${fmt(vSum)} | Plants 1-3: ${fmt(pSum)} | Marketing: ${fmt(mSum)}`, margin, 30);
+
+    pdf.setTextColor(15, 23, 42);
+    pdf.setFontSize(10);
+    pdf.text(`Generated: ${new Date().toLocaleString()} | Records: ${filtered.length}`, margin, 29);
+    pdf.text(`Total: ${fmt(gTotal)}  |  Vehicle: ${fmt(vSum)}  |  Plants 1–3: ${fmt(pSum)}  |  Marketing: ${fmt(mSum)}`, margin, 35);
+    pdf.text(
+      `Breakdown:  Plant 1: ${fmt(sumCenter(filtered, "Plant 1"))}  |  Plant 2: ${fmt(sumCenter(filtered, "Plant 2"))}  |  Plant 3: ${fmt(sumCenter(filtered, "Plant 3"))}`,
+      margin,
+      41
+    );
+
     const chartsCanvas = await html2canvas(document.getElementById("chartsSection"), { scale: 2, useCORS: true });
-    pdf.addImage(chartsCanvas.toDataURL("image/png"), "PNG", margin, 35, pageW - margin*2, 72);
+    pdf.addImage(chartsCanvas.toDataURL("image/png"), "PNG", margin, 46, pageW - margin * 2, 115);
+
+    // --- PAGE 2+: Detailed Expense Table ---
+    pdf.addPage();
+    let y = 16;
+
+    const drawHeader = () => {
+      pdf.setFillColor(15, 23, 42);
+      pdf.rect(0, 0, pageW, 14, "F");
+      pdf.setTextColor(255, 255, 255);
+      pdf.setFontSize(11);
+      pdf.text("MaintTrack Pro Cloud — Detailed Expense Report", margin, 9.5);
+      y = 22;
+
+      // Table column headers
+      pdf.setFillColor(226, 232, 240);
+      pdf.rect(margin, y - 5, pageW - margin * 2, 7.5, "F");
+      pdf.setTextColor(15, 23, 42);
+      pdf.setFontSize(8);
+      pdf.text("Date", margin + 1, y);
+      pdf.text("Invoice No.", margin + 23, y);
+      pdf.text("Type", margin + 48, y);
+      pdf.text("Cost Center", margin + 68, y);
+      pdf.text("Category", margin + 93, y);
+      pdf.text("Fault / Breakdown", margin + 128, y);
+      pdf.text("Item", margin + 188, y);
+      pdf.text("Amount (LKR)", pageW - margin - 2, y, { align: "right" });
+      y += 6;
+    };
+
+    drawHeader();
+
+    pdf.setFontSize(7.5);
+    filtered.forEach((r, idx) => {
+      const faultLines = pdf.splitTextToSize(String(r.breakdownReason || "-"), 56);
+      const itemLines = pdf.splitTextToSize(String(r.item || "-"), 44);
+      const catLines = pdf.splitTextToSize(String(r.category || "-"), 32);
+      const lineCount = Math.max(faultLines.length, itemLines.length, catLines.length, 1);
+      const rowH = lineCount * 4 + 3;
+
+      if (y + rowH > pageH - 14) {
+        pdf.addPage();
+        drawHeader();
+        pdf.setFontSize(7.5);
+      }
+
+      if (idx % 2 === 1) {
+        pdf.setFillColor(248, 250, 252);
+        pdf.rect(margin, y - 3.5, pageW - margin * 2, rowH, "F");
+      }
+
+      pdf.setTextColor(15, 23, 42);
+      pdf.text(String(r.date || "-"), margin + 1, y);
+      pdf.text(String(r.invoiceNo || "-").slice(0, 14), margin + 23, y);
+      pdf.text(String(r.groupType || "-"), margin + 48, y);
+      pdf.text(String(r.costCenter || "-"), margin + 68, y);
+      pdf.text(catLines, margin + 93, y);
+      pdf.text(faultLines, margin + 128, y);
+      pdf.text(itemLines, margin + 188, y);
+      pdf.text(Number(r.amount || 0).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), pageW - margin - 2, y, { align: "right" });
+
+      y += rowH;
+    });
+
+    // Grand Total row
+    if (y + 10 > pageH - 10) {
+      pdf.addPage();
+      drawHeader();
+    }
+    pdf.setDrawColor(15, 23, 42);
+    pdf.line(margin, y - 1, pageW - margin, y - 1);
+    pdf.setFontSize(9);
+    pdf.setTextColor(15, 23, 42);
+    pdf.text("GRAND TOTAL", margin + 1, y + 4.5);
+    pdf.text(fmt(gTotal), pageW - margin - 2, y + 4.5, { align: "right" });
+
     pdf.save("MaintTrack_Pro_Cloud_Report.pdf");
-    statusEl.textContent = "PDF downloaded.";
-  } catch { window.print(); }
+    statusEl.textContent = "PDF report downloaded with details page!";
+  } catch (err) {
+    console.error(err);
+    window.print();
+  }
 }
 
 function render() {
