@@ -9,59 +9,108 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --card-2: #162032; --text: #f8fafc; --muted: #94a3b8;
-      --border: #334155; --accent: #38bdf8; --vehicle: #f59e0b; --plant: #22c55e;
-      --marketing: #a855f7; --danger: #ef4444; --ok: #10b981;
+      --bg: #0b1220;
+      --card: #131d31;
+      --card-2: #0d1526;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #38bdf8;
+      --vehicle: #f59e0b;
+      --plant: #22c55e;
+      --marketing: #a855f7;
+      --danger: #ef4444;
+      --ok: #10b981;
+      --shadow: 0 10px 25px -12px rgba(0, 0, 0, 0.45);
     }
     body.light {
-      --bg: #f1f5f9; --card: #ffffff; --card-2: #f8fafc; --text: #0f172a; --muted: #475569; --border: #cbd5e1;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(15, 23, 42, 0.14);
+      --shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.15);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; }
-    .wrap { max-width: 1280px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
-    h1 { margin: 0; font-size: 1.45rem; }
-    .sub { color: var(--muted); font-size: 0.88rem; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 40%), var(--bg);
+      color: var(--text);
+      padding: 18px;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 14px; margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 0.87rem; margin-top: 2px; }
     .sync-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 14px; margin-bottom: 16px; font-size: 0.86rem;
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 14px; margin-bottom: 16px; font-size: 0.86rem; box-shadow: var(--shadow);
     }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--muted); }
-    .dot.ok { background: var(--ok); }
-    .dot.sync { background: var(--accent); }
-    .dot.err { background: var(--danger); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 7px; background: var(--muted); }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(16,185,129,.2); }
+    .dot.sync { background: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.2); }
+    .dot.err { background: var(--danger); box-shadow: 0 0 0 3px rgba(239,68,68,.2); }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     button, select, input {
       background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 12px; border-radius: 8px; font-size: 0.9rem;
+      padding: 9px 12px; border-radius: 9px; font-size: 0.88rem; transition: 0.15s ease;
     }
-    button { cursor: pointer; font-weight: 600; }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.16); }
+    button { cursor: pointer; font-weight: 600; white-space: nowrap; }
+    button:hover { filter: brightness(1.08); transform: translateY(-1px); }
     button.primary { background: var(--accent); color: #061220; border: none; }
     button.sync-btn { background: #0284c7; color: #fff; border: none; }
     button.pdf-btn { background: var(--ok); color: #04130d; border: none; }
-    button.danger { background: var(--danger); color: #fff; border: none; }
-    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .kpi-label { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
-    .kpi-val { font-size: 1.32rem; font-weight: 700; margin-top: 6px; }
-    .grid-dept { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; margin-bottom: 16px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+    button.danger { background: rgba(239,68,68,.16); color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }
+    body.light button.danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; }
+    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; box-shadow: var(--shadow);
+    }
+    .card.editing { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,.28), var(--shadow); }
+    .kpi-label { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    .kpi-val { font-size: 1.32rem; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .grid-dept { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .form-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .edit-pill {
+      display: none; background: rgba(56,189,248,.16); color: var(--accent);
+      border: 1px solid rgba(56,189,248,.35); padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .edit-pill.show { display: inline-flex; align-items: center; gap: 6px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+    .form-btns { display: flex; gap: 8px; align-items: center; }
     .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin: 16px 0; }
-    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-size: 0.78rem; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
-    .b-transport { background: rgba(245,158,11,.2); color: #fbbf24; }
-    .b-production { background: rgba(34,197,94,.2); color: #4ade80; }
-    .b-marketing { background: rgba(168,85,247,.2); color: #c084fc; }
-    .status-msg { font-size: 0.84rem; color: var(--muted); margin-top: 8px; }
-    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .filters input { min-width: 210px; flex: 1; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th {
+      color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em;
+      background: var(--card-2); position: sticky; top: 0; white-space: nowrap;
+    }
+    tbody tr:hover { background: rgba(148, 163, 184, 0.06); }
+    .nowrap { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .row-actions { display: inline-flex; gap: 6px; white-space: nowrap; }
+    .badge { padding: 4px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; display: inline-block; white-space: nowrap; }
+    .b-transport { background: rgba(245,158,11,.18); color: #fbbf24; }
+    .b-production { background: rgba(34,197,94,.18); color: #4ade80; }
+    .b-marketing { background: rgba(168,85,247,.18); color: #c084fc; }
+    .status-msg { font-size: 0.84rem; color: var(--muted); margin-top: 10px; }
+    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
     @media print {
       .actions, .sync-bar, #formSection, .filters, .no-print { display: none !important; }
       body { background: #fff; color: #000; padding: 0; }
-      .card { border: 1px solid #cbd5e1; background: #fff; color: #000; break-inside: avoid; }
+      .card { border: 1px solid #cbd5e1; background: #fff; color: #000; box-shadow: none; break-inside: avoid; }
     }
   </style>
 </head>
@@ -97,7 +146,10 @@
   <section class="grid-dept" id="deptCards"></section>
 
   <section class="card" id="formSection" style="margin-bottom:16px">
-    <h3 style="margin-top:0">Add / Edit Maintenance Expense</h3>
+    <div class="form-head">
+      <h3 style="margin:0">Add / Edit Maintenance Expense</h3>
+      <span class="edit-pill" id="editBanner">Editing Record</span>
+    </div>
     <form id="expenseForm" class="form-grid">
       <input type="hidden" id="editId" />
       <input type="date" id="date" required />
@@ -120,7 +172,10 @@
       <datalist id="breakdownList"></datalist>
       <input type="text" id="item" placeholder="Machine / Vehicle / Item" required />
       <input type="number" id="amount" placeholder="Amount (LKR)" min="0" step="0.01" required />
-      <button type="submit" class="primary" id="submitBtn">Save &amp; Sync</button>
+      <div class="form-btns">
+        <button type="submit" class="primary" id="submitBtn">Save &amp; Sync</button>
+        <button type="button" class="ghost" id="cancelEditBtn" style="display:none" onclick="cancelEdit()">Cancel</button>
+      </div>
     </form>
     <div class="hint">Contains <strong>only</strong> your Excel entries (no demo data). Click <strong>Push Excel Data to Sheet</strong> to replace Sheet contents.</div>
   </section>
@@ -155,7 +210,7 @@
         <thead>
           <tr>
             <th>Date</th><th>Invoice No.</th><th>Department</th><th>Cost Center</th>
-            <th>Category</th><th>Description/Breakdown</th><th>Item</th><th>Amount (LKR)</th>
+            <th>Category</th><th>Description/Breakdown</th><th>Item</th><th style="text-align:right">Amount (LKR)</th>
             <th class="no-print">Actions</th>
           </tr>
         </thead>
@@ -318,6 +373,18 @@ function syncOptions(preserveCategory = false) {
   refreshFaultDatalists();
 }
 
+function cancelEdit() {
+  const form = document.getElementById("expenseForm");
+  form.reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("submitBtn").textContent = "Save & Sync";
+  document.getElementById("cancelEditBtn").style.display = "none";
+  document.getElementById("editBanner").classList.remove("show");
+  document.getElementById("formSection").classList.remove("editing");
+  document.getElementById("date").valueAsDate = new Date();
+  syncOptions();
+}
+
 document.getElementById("expenseForm").addEventListener("submit", async e => {
   e.preventDefault();
   const editId = document.getElementById("editId").value;
@@ -333,40 +400,50 @@ document.getElementById("expenseForm").addEventListener("submit", async e => {
     item: document.getElementById("item").value.trim(),
     amount: Number(document.getElementById("amount").value)
   };
-  if (editId) records = records.map(r => r.id === row.id ? row : r);
+  if (editId) records = records.map(r => Number(r.id) === row.id ? row : r);
   else records.unshift(row);
-  e.target.reset();
-  document.getElementById("editId").value = "";
-  document.getElementById("submitBtn").textContent = "Save & Sync";
-  document.getElementById("date").valueAsDate = new Date();
-  syncOptions();
+  saveCache();
+  cancelEdit();
   render();
   await pushToSheet();
 });
 
 function editRow(id) {
-  const r = records.find(x => x.id === id);
+  const r = records.find(x => Number(x.id) === Number(id));
   if (!r) return;
   document.getElementById("editId").value = r.id;
-  document.getElementById("date").value = r.date;
+  document.getElementById("date").value = String(r.date || "").slice(0, 10);
   document.getElementById("invoiceNo").value = r.invoiceNo || "";
   document.getElementById("groupType").value = normalizeDept(r.groupType);
   syncOptions(true);
   document.getElementById("costCenter").value = normalizeCostCenter(r.costCenter, r.groupType);
-  document.getElementById("category").value = r.category;
+  document.getElementById("category").value = r.category || "";
   document.getElementById("breakdownReason").value = r.breakdownReason || "";
-  document.getElementById("item").value = r.item;
+  document.getElementById("item").value = r.item || "";
   document.getElementById("amount").value = r.amount;
   document.getElementById("submitBtn").textContent = "Update & Sync";
+  document.getElementById("cancelEditBtn").style.display = "inline-block";
+
+  const banner = document.getElementById("editBanner");
+  banner.textContent = `Editing: ${r.invoiceNo || r.item || "#" + r.id}`;
+  banner.classList.add("show");
+
+  const sec = document.getElementById("formSection");
+  sec.classList.add("editing");
+  sec.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
 async function delRow(id) {
-  records = records.filter(x => x.id !== id);
+  records = records.filter(x => Number(x.id) !== Number(id));
+  if (Number(document.getElementById("editId").value) === Number(id)) cancelEdit();
+  saveCache();
   render();
   await pushToSheet();
 }
 function toggleTheme() { document.body.classList.toggle("light"); render(); }
 async function reloadExcelOnly() {
   records = structuredClone(EXCEL_DATA);
+  saveCache();
   render();
   await pushToSheet();
 }
@@ -421,27 +498,88 @@ async function exportPDF() {
     const mSum = sumGroup(filtered, "Marketing");
     const gTotal = tSum + pSum + mSum;
 
-    // --- PAGE 1: Header + Summary + Charts ---
+    const captureCleanChart = async (canvasId, title, widthPx, heightPx) => {
+      const srcCanvas = document.getElementById(canvasId);
+      const tempWrap = document.createElement("div");
+      tempWrap.style.cssText = `position:fixed;left:-9999px;top:0;width:${widthPx}px;height:${heightPx}px;background:#ffffff;padding:18px;border:1px solid #cbd5e1;border-radius:10px;`;
+      const tempCanvas = document.createElement("canvas");
+      tempCanvas.width = widthPx - 36;
+      tempCanvas.height = heightPx - 36;
+      tempWrap.appendChild(tempCanvas);
+      document.body.appendChild(tempWrap);
+
+      const isDoughnut = srcCanvas.id === "splitChart";
+      const months = [...new Set(filtered.map(r => (r.date || "").slice(0, 7)).filter(Boolean))].sort();
+      const byMG = (m, g) => filtered.filter(r => (r.date || "").startsWith(m) && normalizeDept(r.groupType) === g).reduce((a, b) => a + Number(b.amount || 0), 0);
+
+      const tempChart = new Chart(tempCanvas, {
+        type: isDoughnut ? "doughnut" : "bar",
+        data: isDoughnut
+          ? {
+              labels: ["Transport", "Production Combined", "Marketing"],
+              datasets: [{ data: [tSum, pSum, mSum], backgroundColor: ["#f59e0b", "#22c55e", "#a855f7"], borderColor: "#ffffff", borderWidth: 2 }]
+            }
+          : {
+              labels: months,
+              datasets: [
+                { label: "Transport", data: months.map(m => byMG(m, "Transport")), backgroundColor: "#f59e0b" },
+                { label: "Production", data: months.map(m => byMG(m, "Production")), backgroundColor: "#22c55e" },
+                { label: "Marketing", data: months.map(m => byMG(m, "Marketing")), backgroundColor: "#a855f7" }
+              ]
+            },
+        options: {
+          responsive: false, animation: false, maintainAspectRatio: false,
+          cutout: isDoughnut ? "58%" : undefined,
+          plugins: {
+            title: { display: true, text: title, color: "#0f172a", font: { size: 16, weight: "bold" }, padding: { bottom: 12 } },
+            legend: { position: "top", labels: { color: "#0f172a", font: { size: 12 } } }
+          },
+          scales: isDoughnut ? {} : {
+            x: { ticks: { color: "#334155" }, grid: { color: "rgba(15,23,42,0.08)" } },
+            y: { ticks: { color: "#334155" }, grid: { color: "rgba(15,23,42,0.08)" } }
+          }
+        }
+      });
+
+      await new Promise(r => setTimeout(r, 80));
+      const imgData = tempCanvas.toDataURL("image/png", 1.0);
+      tempChart.destroy();
+      tempWrap.remove();
+      return imgData;
+    };
+
     pdf.setFillColor(15, 23, 42);
-    pdf.rect(0, 0, pageW, 22, "F");
+    pdf.rect(0, 0, pageW, 20, "F");
     pdf.setTextColor(255, 255, 255);
     pdf.setFontSize(14);
-    pdf.text("MaintTrack Pro Cloud — Sola Chemical Company (Pvt) Ltd", margin, 14);
+    pdf.text("MaintTrack Pro Cloud — Sola Chemical Company (Pvt) Ltd", margin, 13);
 
     pdf.setTextColor(15, 23, 42);
-    pdf.setFontSize(10);
-    pdf.text(`Generated: ${new Date().toLocaleString()} | Records: ${filtered.length}`, margin, 29);
-    pdf.text(`Total: ${fmt(gTotal)}  |  Transport: ${fmt(tSum)}  |  Production: ${fmt(pSum)}  |  Marketing: ${fmt(mSum)}`, margin, 35);
+    pdf.setFontSize(9.5);
+    pdf.text(`Generated: ${new Date().toLocaleString()} | Records: ${filtered.length}`, margin, 27);
+    pdf.text(`Total: ${fmt(gTotal)}  |  Transport: ${fmt(tSum)}  |  Production: ${fmt(pSum)}  |  Marketing: ${fmt(mSum)}`, margin, 33);
     pdf.text(
       `Breakdown:  Head Office: ${fmt(sumCenter(filtered, "Head Office"))}  |  Powder Plant: ${fmt(sumCenter(filtered, "Powder Plant"))}  |  Factory: ${fmt(sumCenter(filtered, "Factory"))}`,
-      margin,
-      41
+      margin, 39
     );
 
-    const chartsCanvas = await html2canvas(document.getElementById("chartsSection"), { scale: 2, useCORS: true });
-    pdf.addImage(chartsCanvas.toDataURL("image/png"), "PNG", margin, 46, pageW - margin * 2, 115);
+    const [barImg, donutImg] = await Promise.all([
+      captureCleanChart("trendChart", "Monthly Spend by Department (LKR)", 760, 520),
+      captureCleanChart("splitChart", "Total Split (LKR)", 620, 520)
+    ]);
 
-    // --- PAGE 2+: Detailed Expense Table ---
+    const gap = 8;
+    const usableW = pageW - margin * 2 - gap;
+    const barW = usableW * 0.56;
+    const donutW = usableW * 0.44;
+    const chartH = 128;
+
+    pdf.setDrawColor(203, 213, 225);
+    pdf.roundedRect(margin, 46, barW, chartH, 3, 3, "S");
+    pdf.addImage(barImg, "PNG", margin + 2, 48, barW - 4, chartH - 4);
+    pdf.roundedRect(margin + barW + gap, 46, donutW, chartH, 3, 3, "S");
+    pdf.addImage(donutImg, "PNG", margin + barW + gap + 2, 48, donutW - 4, chartH - 4);
+
     pdf.addPage();
     let y = 16;
 
@@ -516,7 +654,7 @@ async function exportPDF() {
     pdf.text(fmt(gTotal), pageW - margin - 2, y + 4.5, { align: "right" });
 
     pdf.save("MaintTrack_Pro_Cloud_Report.pdf");
-    statusEl.textContent = "PDF report downloaded with details page!";
+    statusEl.textContent = "PDF report downloaded with clean charts & details page!";
   } catch (err) {
     console.error(err);
     window.print();
@@ -542,11 +680,20 @@ function render() {
     const cc = normalizeCostCenter(r.costCenter, dept);
     const cls = dept === "Transport" ? "b-transport" : dept === "Production" ? "b-production" : "b-marketing";
     return `<tr>
-      <td>${r.date}</td><td><strong>${r.invoiceNo || "-"}</strong></td>
-      <td><span class="badge ${cls}">${dept}</span></td><td>${cc}</td>
-      <td>${r.category}</td><td>${r.breakdownReason || "-"}</td><td>${r.item}</td>
-      <td>${fmt(r.amount)}</td>
-      <td class="no-print"><button onclick="editRow(${r.id})">Edit</button> <button class="danger" onclick="delRow(${r.id})">Del</button></td>
+      <td class="nowrap">${String(r.date || "").slice(0, 10)}</td>
+      <td class="nowrap"><strong>${r.invoiceNo || "-"}</strong></td>
+      <td><span class="badge ${cls}">${dept}</span></td>
+      <td class="nowrap">${cc}</td>
+      <td>${r.category}</td>
+      <td>${r.breakdownReason || "-"}</td>
+      <td>${r.item}</td>
+      <td class="num">${fmt(r.amount)}</td>
+      <td class="no-print">
+        <div class="row-actions">
+          <button class="btn-sm" onclick="editRow(${r.id})">Edit</button>
+          <button class="btn-sm danger" onclick="delRow(${r.id})">Del</button>
+        </div>
+      </td>
     </tr>`;
   }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted)">No records</td></tr>`;
   drawCharts(tSum, pSum, mSum);
@@ -564,9 +711,9 @@ function drawCharts(tSum, pSum, mSum) {
     data: {
       labels: months,
       datasets: [
-        { label: "Transport", data: months.map(m => byMG(m,"Transport")), backgroundColor: "#f59e0b" },
-        { label: "Production", data: months.map(m => byMG(m,"Production")), backgroundColor: "#22c55e" },
-        { label: "Marketing", data: months.map(m => byMG(m,"Marketing")), backgroundColor: "#a855f7" }
+        { label: "Transport", data: months.map(m => byMG(m,"Transport")), backgroundColor: "#f59e0b", borderRadius: 6 },
+        { label: "Production", data: months.map(m => byMG(m,"Production")), backgroundColor: "#22c55e", borderRadius: 6 },
+        { label: "Marketing", data: months.map(m => byMG(m,"Marketing")), backgroundColor: "#a855f7", borderRadius: 6 }
       ]
     },
     options: { responsive: true, plugins: { title: { display: true, text: "Monthly Spend by Department (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } }, scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } }
@@ -574,8 +721,8 @@ function drawCharts(tSum, pSum, mSum) {
   splitChart?.destroy();
   splitChart = new Chart(document.getElementById("splitChart"), {
     type: "doughnut",
-    data: { labels: ["Transport", "Production Combined", "Marketing"], datasets: [{ data: [tSum, pSum, mSum], backgroundColor: ["#f59e0b","#22c55e","#a855f7"] }] },
-    options: { responsive: true, plugins: { title: { display: true, text: "Total Split (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } } }
+    data: { labels: ["Transport", "Production Combined", "Marketing"], datasets: [{ data: [tSum, pSum, mSum], backgroundColor: ["#f59e0b","#22c55e","#a855f7"], borderWidth: 0 }] },
+    options: { responsive: true, cutout: "62%", plugins: { title: { display: true, text: "Total Split (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } } }
   });
 }
 
