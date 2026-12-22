@@ -53,8 +53,8 @@
     th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: var(--muted); font-size: 0.78rem; }
     .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
-    .b-vehicle { background: rgba(245,158,11,.2); color: #fbbf24; }
-    .b-plant { background: rgba(34,197,94,.2); color: #4ade80; }
+    .b-transport { background: rgba(245,158,11,.2); color: #fbbf24; }
+    .b-production { background: rgba(34,197,94,.2); color: #4ade80; }
     .b-marketing { background: rgba(168,85,247,.2); color: #c084fc; }
     .status-msg { font-size: 0.84rem; color: var(--muted); margin-top: 8px; }
     .hint { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
@@ -89,8 +89,8 @@
 
   <section class="grid-kpi">
     <div class="card"><div class="kpi-label">Grand Total</div><div class="kpi-val" id="kpiTotal">LKR 0</div></div>
-    <div class="card"><div class="kpi-label">Vehicle Maintenance Sum</div><div class="kpi-val" id="kpiVehicle" style="color:var(--vehicle)">LKR 0</div></div>
-    <div class="card"><div class="kpi-label">All 3 Plants Combined</div><div class="kpi-val" id="kpiPlants" style="color:var(--plant)">LKR 0</div></div>
+    <div class="card"><div class="kpi-label">Transport Sum</div><div class="kpi-val" id="kpiTransport" style="color:var(--vehicle)">LKR 0</div></div>
+    <div class="card"><div class="kpi-label">Production Combined</div><div class="kpi-val" id="kpiProduction" style="color:var(--plant)">LKR 0</div></div>
     <div class="card"><div class="kpi-label">Marketing Dept Sum</div><div class="kpi-val" id="kpiMarketing" style="color:var(--marketing)">LKR 0</div></div>
   </section>
 
@@ -103,20 +103,20 @@
       <input type="date" id="date" required />
       <input type="text" id="invoiceNo" placeholder="Invoice No. (e.g. INV-8118)" />
       <select id="groupType" onchange="syncOptions()">
-        <option value="Vehicle">Vehicle Maintenance</option>
-        <option value="Plant">Factory Machinery (Plants 1–3)</option>
-        <option value="Marketing">Marketing Department</option>
+        <option value="Transport">Transport</option>
+        <option value="Production">Production</option>
+        <option value="Marketing">Marketing</option>
       </select>
       <select id="costCenter">
         <option value="Vehicle Fleet">Vehicle Fleet</option>
-        <option value="Plant 1">Plant 1</option>
-        <option value="Plant 2">Plant 2</option>
-        <option value="Plant 3">Plant 3</option>
+        <option value="Head Office">Head Office</option>
+        <option value="Powder Plant">Powder Plant</option>
+        <option value="Factory">Factory</option>
         <option value="Marketing">Marketing</option>
       </select>
       <input type="text" id="category" list="categoryList" placeholder="Category (type or pick)" required />
       <datalist id="categoryList"></datalist>
-      <input type="text" id="breakdownReason" list="breakdownList" placeholder="Fault / Breakdown (type or pick)" required />
+      <input type="text" id="breakdownReason" list="breakdownList" placeholder="Description/Breakdown (type or pick)" required />
       <datalist id="breakdownList"></datalist>
       <input type="text" id="item" placeholder="Machine / Vehicle / Item" required />
       <input type="number" id="amount" placeholder="Amount (LKR)" min="0" step="0.01" required />
@@ -133,29 +133,29 @@
   <section class="card">
     <div class="filters">
       <select id="filterGroup" onchange="render()">
-        <option value="ALL">All Types</option>
-        <option value="Vehicle">Vehicle Only</option>
-        <option value="Plant">All 3 Plants Only</option>
+        <option value="ALL">All Departments</option>
+        <option value="Transport">Transport Only</option>
+        <option value="Production">Production Only</option>
         <option value="Marketing">Marketing Only</option>
       </select>
       <select id="filterCenter" onchange="render()">
         <option value="ALL">All Cost Centers</option>
         <option value="Vehicle Fleet">Vehicle Fleet</option>
-        <option value="Plant 1">Plant 1</option>
-        <option value="Plant 2">Plant 2</option>
-        <option value="Plant 3">Plant 3</option>
+        <option value="Head Office">Head Office</option>
+        <option value="Powder Plant">Powder Plant</option>
+        <option value="Factory">Factory</option>
         <option value="Marketing">Marketing</option>
       </select>
-      <input type="text" id="filterBreakdown" list="breakdownFilterList" placeholder="Filter fault / breakdown..." oninput="render()" />
+      <input type="text" id="filterBreakdown" list="breakdownFilterList" placeholder="Filter Description/Breakdown..." oninput="render()" />
       <datalist id="breakdownFilterList"></datalist>
-      <input type="text" id="searchText" placeholder="Search invoice, item, fault..." oninput="render()" />
+      <input type="text" id="searchText" placeholder="Search invoice, item, description..." oninput="render()" />
     </div>
     <div style="overflow-x:auto">
       <table>
         <thead>
           <tr>
-            <th>Date</th><th>Invoice No.</th><th>Type</th><th>Cost Center</th>
-            <th>Category</th><th>Fault / Breakdown</th><th>Item</th><th>Amount (LKR)</th>
+            <th>Date</th><th>Invoice No.</th><th>Department</th><th>Cost Center</th>
+            <th>Category</th><th>Description/Breakdown</th><th>Item</th><th>Amount (LKR)</th>
             <th class="no-print">Actions</th>
           </tr>
         </thead>
@@ -168,15 +168,15 @@
 
 <script>
 const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzUFpQ6dgtBnrkpymuOQTnNLU3m3kTdA-5rw2Hlzzx6TrgUPj9xPgUSW68FFPb5uU53/exec";
-const CACHE_KEY = "mainttrack_sola_cloud_cache_v4";
+const CACHE_KEY = "mainttrack_sola_cloud_cache_v5";
 
 const CATS = {
-  Vehicle: [
+  Transport: [
     "Full Service", "Tyres & Alignment", "Engine Oil & Filters", "Hydraulics & Brakes",
     "Battery & Electrical", "Suspension & Bearings", "Steering & Hoses", "Clutch & Gearbox",
     "Cooling & Radiator", "Body & Paint", "Inspection & Emission"
   ],
-  Plant: [
+  Production: [
     "Gearbox & Bearings", "Motors & VFD", "Pumps & Valves", "Preventive Service",
     "Agitators & Mixers", "Pneumatics & Compressors", "PLC & HMI / Sensors", "Heating & Gas Lines",
     "Welding & Fabrication", "Conveyors & Belts", "Seals & Gaskets", "Electrical Panel"
@@ -187,14 +187,34 @@ const CATS = {
   ]
 };
 
+function normalizeDept(val) {
+  const v = String(val || "").trim().toLowerCase();
+  if (v === "vehicle" || v === "vehicles" || v === "transport") return "Transport";
+  if (v === "plant" || v === "plants" || v === "production" || v === "factory machinery (plants 1–3)") return "Production";
+  if (v === "marketing" || v === "marketing department") return "Marketing";
+  return "Production";
+}
+
+function normalizeCostCenter(val, dept) {
+  const v = String(val || "").trim().toLowerCase();
+  if (v === "plant 1" || v === "head office") return "Head Office";
+  if (v === "plant 2" || v === "powder plant") return "Powder Plant";
+  if (v === "plant 3" || v === "factory") return "Factory";
+  if (v === "vehicle fleet" || v === "vehicle") return "Vehicle Fleet";
+  if (v === "marketing") return "Marketing";
+  if (dept === "Transport") return "Vehicle Fleet";
+  if (dept === "Marketing") return "Marketing";
+  return "Head Office";
+}
+
 const EXCEL_DATA = [
-  { "id": 1001, "date": "2026-12-01", "invoiceNo": "INV-8118", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "DAI-0029 (Dimo Batta)", "amount": 21345.0 },
-  { "id": 1002, "date": "2026-12-01", "invoiceNo": "INV-8114", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "62-3120 (Dolphin Van)", "amount": 23705.0 },
-  { "id": 1003, "date": "2026-12-01", "invoiceNo": "INV-8433", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "DAI-0030 (Layland Dost)", "amount": 20170.0 },
-  { "id": 1004, "date": "2026-12-01", "invoiceNo": "INV-8115", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "DAI-0031 (Layland Dost)", "amount": 20765.0 },
-  { "id": 1005, "date": "2026-12-03", "invoiceNo": "INV-8119", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "DAI-0031 (Layland Dost)", "amount": 24545.0 },
-  { "id": 1006, "date": "2026-12-04", "invoiceNo": "", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Janaka motors", "item": "BKA-3553 (Bajaj CT 100)", "amount": 8100.0 },
-  { "id": 1007, "date": "2026-12-08", "invoiceNo": "", "groupType": "Vehicle", "costCenter": "Vehicle Fleet", "category": "Hydraulics & Brakes", "breakdownReason": "Suspension & bearings / brakes / steering — Master mech", "item": "LH-3323 (Nissan Atlas)", "amount": 47500.0 },
+  { "id": 1001, "date": "2026-12-01", "invoiceNo": "INV-8118", "groupType": "Transport", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "DAI-0029 (Dimo Batta)", "amount": 21345.0 },
+  { "id": 1002, "date": "2026-12-01", "invoiceNo": "INV-8114", "groupType": "Transport", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "62-3120 (Dolphin Van)", "amount": 23705.0 },
+  { "id": 1003, "date": "2026-12-01", "invoiceNo": "INV-8433", "groupType": "Transport", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "DAI-0030 (Layland Dost)", "amount": 20170.0 },
+  { "id": 1004, "date": "2026-12-01", "invoiceNo": "INV-8115", "groupType": "Transport", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "DAI-0031 (Layland Dost)", "amount": 20765.0 },
+  { "id": 1005, "date": "2026-12-03", "invoiceNo": "INV-8119", "groupType": "Transport", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Dilhara service center", "item": "DAI-0031 (Layland Dost)", "amount": 24545.0 },
+  { "id": 1006, "date": "2026-12-04", "invoiceNo": "", "groupType": "Transport", "costCenter": "Vehicle Fleet", "category": "Engine Oil & Filters", "breakdownReason": "Full service — Janaka motors", "item": "BKA-3553 (Bajaj CT 100)", "amount": 8100.0 },
+  { "id": 1007, "date": "2026-12-08", "invoiceNo": "", "groupType": "Transport", "costCenter": "Vehicle Fleet", "category": "Hydraulics & Brakes", "breakdownReason": "Suspension & bearings / brakes / steering — Master mech", "item": "LH-3323 (Nissan Atlas)", "amount": 47500.0 },
   { "id": 1008, "date": "2026-12-02", "invoiceNo": "CHIN26-7406", "groupType": "Marketing", "costCenter": "Marketing", "category": "Display & Signage", "breakdownReason": "Display — Alugreat", "item": "Showroom banner macking", "amount": 4735.0 },
   { "id": 1009, "date": "2026-12-03", "invoiceNo": "AGAL26-1751", "groupType": "Marketing", "costCenter": "Marketing", "category": "Display & Signage", "breakdownReason": "Display — Alugreat", "item": "Showroom banner macking", "amount": 15167.75 },
   { "id": 1010, "date": "2026-12-03", "invoiceNo": "", "groupType": "Marketing", "costCenter": "Marketing", "category": "Display & Signage", "breakdownReason": "Display — Suranga", "item": "Showroom banner macking", "amount": 265000.0 }
@@ -210,11 +230,25 @@ function setSyncState(mode, text) {
 function markSyncedTime() {
   document.getElementById("lastSyncTime").textContent = "Last sync: " + new Date().toLocaleTimeString();
 }
+function sanitizeRecord(r) {
+  const dept = normalizeDept(r.groupType);
+  return {
+    id: Number(r.id) || Date.now(),
+    date: String(r.date || "").slice(0, 10),
+    invoiceNo: String(r.invoiceNo || ""),
+    groupType: dept,
+    costCenter: normalizeCostCenter(r.costCenter, dept),
+    category: String(r.category || "Preventive Service"),
+    breakdownReason: String(r.breakdownReason || ""),
+    item: String(r.item || ""),
+    amount: Number(r.amount || 0)
+  };
+}
 function loadCache() {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
-    return Array.isArray(parsed) && parsed.length ? parsed : structuredClone(EXCEL_DATA);
+    return Array.isArray(parsed) && parsed.length ? parsed.map(sanitizeRecord) : structuredClone(EXCEL_DATA);
   } catch { return structuredClone(EXCEL_DATA); }
 }
 function saveCache() { localStorage.setItem(CACHE_KEY, JSON.stringify(records)); }
@@ -227,17 +261,7 @@ async function pullFromSheet(showToast = false) {
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
     if (Array.isArray(data.records) && data.records.length > 0) {
-      records = data.records.map(r => ({
-        id: Number(r.id) || Date.now(),
-        date: String(r.date || "").slice(0, 10),
-        invoiceNo: String(r.invoiceNo || ""),
-        groupType: String(r.groupType || "Plant"),
-        costCenter: String(r.costCenter || "Plant 1"),
-        category: String(r.category || "Preventive Service"),
-        breakdownReason: String(r.breakdownReason || ""),
-        item: String(r.item || ""),
-        amount: Number(r.amount || 0)
-      }));
+      records = data.records.map(sanitizeRecord);
       saveCache();
       render();
       markSyncedTime();
@@ -278,9 +302,9 @@ function refreshFaultDatalists() {
 function syncOptions(preserveCategory = false) {
   const g = document.getElementById("groupType").value;
   const cc = document.getElementById("costCenter");
-  if (g === "Vehicle") cc.value = "Vehicle Fleet";
+  if (g === "Transport") cc.value = "Vehicle Fleet";
   if (g === "Marketing") cc.value = "Marketing";
-  if (g === "Plant" && !["Plant 1","Plant 2","Plant 3"].includes(cc.value)) cc.value = "Plant 1";
+  if (g === "Production" && !["Head Office", "Powder Plant", "Factory"].includes(cc.value)) cc.value = "Head Office";
 
   const fromRecords = records.filter(r => r.groupType === g && r.category).map(r => r.category);
   const cats = [...new Set([...(CATS[g] || []), ...fromRecords])];
@@ -297,12 +321,13 @@ function syncOptions(preserveCategory = false) {
 document.getElementById("expenseForm").addEventListener("submit", async e => {
   e.preventDefault();
   const editId = document.getElementById("editId").value;
+  const dept = normalizeDept(document.getElementById("groupType").value);
   const row = {
     id: editId ? Number(editId) : Date.now(),
     date: document.getElementById("date").value,
     invoiceNo: document.getElementById("invoiceNo").value.trim().toUpperCase(),
-    groupType: document.getElementById("groupType").value,
-    costCenter: document.getElementById("costCenter").value,
+    groupType: dept,
+    costCenter: normalizeCostCenter(document.getElementById("costCenter").value, dept),
     category: document.getElementById("category").value.trim() || "General",
     breakdownReason: document.getElementById("breakdownReason").value.trim(),
     item: document.getElementById("item").value.trim(),
@@ -325,9 +350,9 @@ function editRow(id) {
   document.getElementById("editId").value = r.id;
   document.getElementById("date").value = r.date;
   document.getElementById("invoiceNo").value = r.invoiceNo || "";
-  document.getElementById("groupType").value = r.groupType;
+  document.getElementById("groupType").value = normalizeDept(r.groupType);
   syncOptions(true);
-  document.getElementById("costCenter").value = r.costCenter;
+  document.getElementById("costCenter").value = normalizeCostCenter(r.costCenter, r.groupType);
   document.getElementById("category").value = r.category;
   document.getElementById("breakdownReason").value = r.breakdownReason || "";
   document.getElementById("item").value = r.item;
@@ -351,17 +376,25 @@ function getFiltered() {
   const fc = document.getElementById("filterCenter").value;
   const fb = document.getElementById("filterBreakdown").value.toLowerCase().trim();
   const q = document.getElementById("searchText").value.toLowerCase().trim();
-  return records.filter(r =>
-    (fg === "ALL" || r.groupType === fg) &&
-    (fc === "ALL" || r.costCenter === fc) &&
-    (!fb || (r.breakdownReason || "").toLowerCase().includes(fb)) &&
-    (!q || [r.invoiceNo, r.item, r.category, r.breakdownReason, r.costCenter].some(v => String(v||"").toLowerCase().includes(q)))
-  );
+  return records.filter(r => {
+    const dept = normalizeDept(r.groupType);
+    const cc = normalizeCostCenter(r.costCenter, dept);
+    return (
+      (fg === "ALL" || dept === fg) &&
+      (fc === "ALL" || cc === fc) &&
+      (!fb || (r.breakdownReason || "").toLowerCase().includes(fb)) &&
+      (!q || [r.invoiceNo, r.item, r.category, r.breakdownReason, cc, dept].some(v => String(v||"").toLowerCase().includes(q)))
+    );
+  });
 }
 
 function exportCSV() {
-  const rows = [["id","date","invoiceNo","groupType","costCenter","category","breakdownReason","item","amount"],
-    ...getFiltered().map(r => [r.id, r.date, r.invoiceNo, r.groupType, r.costCenter, r.category, `"${String(r.breakdownReason||"").replace(/"/g,'""')}"`, `"${String(r.item||"").replace(/"/g,'""')}"`, r.amount])];
+  const rows = [["id","date","invoiceNo","department","costCenter","category","descriptionBreakdown","item","amount"],
+    ...getFiltered().map(r => {
+      const dept = normalizeDept(r.groupType);
+      const cc = normalizeCostCenter(r.costCenter, dept);
+      return [r.id, r.date, r.invoiceNo, dept, cc, r.category, `"${String(r.breakdownReason||"").replace(/"/g,'""')}"`, `"${String(r.item||"").replace(/"/g,'""')}"`, r.amount];
+    })];
   const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -380,13 +413,13 @@ async function exportPDF() {
     const margin = 12;
 
     const filtered = getFiltered();
-    const sumGroup = (list, g) => list.filter(r => r.groupType === g).reduce((a, b) => a + Number(b.amount || 0), 0);
-    const sumCenter = (list, c) => list.filter(r => r.costCenter === c).reduce((a, b) => a + Number(b.amount || 0), 0);
+    const sumGroup = (list, g) => list.filter(r => normalizeDept(r.groupType) === g).reduce((a, b) => a + Number(b.amount || 0), 0);
+    const sumCenter = (list, c) => list.filter(r => normalizeCostCenter(r.costCenter, r.groupType) === c).reduce((a, b) => a + Number(b.amount || 0), 0);
 
-    const vSum = sumGroup(filtered, "Vehicle");
-    const pSum = sumGroup(filtered, "Plant");
+    const tSum = sumGroup(filtered, "Transport");
+    const pSum = sumGroup(filtered, "Production");
     const mSum = sumGroup(filtered, "Marketing");
-    const gTotal = vSum + pSum + mSum;
+    const gTotal = tSum + pSum + mSum;
 
     // --- PAGE 1: Header + Summary + Charts ---
     pdf.setFillColor(15, 23, 42);
@@ -398,9 +431,9 @@ async function exportPDF() {
     pdf.setTextColor(15, 23, 42);
     pdf.setFontSize(10);
     pdf.text(`Generated: ${new Date().toLocaleString()} | Records: ${filtered.length}`, margin, 29);
-    pdf.text(`Total: ${fmt(gTotal)}  |  Vehicle: ${fmt(vSum)}  |  Plants 1–3: ${fmt(pSum)}  |  Marketing: ${fmt(mSum)}`, margin, 35);
+    pdf.text(`Total: ${fmt(gTotal)}  |  Transport: ${fmt(tSum)}  |  Production: ${fmt(pSum)}  |  Marketing: ${fmt(mSum)}`, margin, 35);
     pdf.text(
-      `Breakdown:  Plant 1: ${fmt(sumCenter(filtered, "Plant 1"))}  |  Plant 2: ${fmt(sumCenter(filtered, "Plant 2"))}  |  Plant 3: ${fmt(sumCenter(filtered, "Plant 3"))}`,
+      `Breakdown:  Head Office: ${fmt(sumCenter(filtered, "Head Office"))}  |  Powder Plant: ${fmt(sumCenter(filtered, "Powder Plant"))}  |  Factory: ${fmt(sumCenter(filtered, "Factory"))}`,
       margin,
       41
     );
@@ -420,18 +453,17 @@ async function exportPDF() {
       pdf.text("MaintTrack Pro Cloud — Detailed Expense Report", margin, 9.5);
       y = 22;
 
-      // Table column headers
       pdf.setFillColor(226, 232, 240);
       pdf.rect(margin, y - 5, pageW - margin * 2, 7.5, "F");
       pdf.setTextColor(15, 23, 42);
       pdf.setFontSize(8);
       pdf.text("Date", margin + 1, y);
       pdf.text("Invoice No.", margin + 23, y);
-      pdf.text("Type", margin + 48, y);
-      pdf.text("Cost Center", margin + 68, y);
-      pdf.text("Category", margin + 93, y);
-      pdf.text("Fault / Breakdown", margin + 128, y);
-      pdf.text("Item", margin + 188, y);
+      pdf.text("Department", margin + 48, y);
+      pdf.text("Cost Center", margin + 73, y);
+      pdf.text("Category", margin + 100, y);
+      pdf.text("Description/Breakdown", margin + 132, y);
+      pdf.text("Item", margin + 192, y);
       pdf.text("Amount (LKR)", pageW - margin - 2, y, { align: "right" });
       y += 6;
     };
@@ -440,10 +472,12 @@ async function exportPDF() {
 
     pdf.setFontSize(7.5);
     filtered.forEach((r, idx) => {
-      const faultLines = pdf.splitTextToSize(String(r.breakdownReason || "-"), 56);
-      const itemLines = pdf.splitTextToSize(String(r.item || "-"), 44);
-      const catLines = pdf.splitTextToSize(String(r.category || "-"), 32);
-      const lineCount = Math.max(faultLines.length, itemLines.length, catLines.length, 1);
+      const dept = normalizeDept(r.groupType);
+      const cc = normalizeCostCenter(r.costCenter, dept);
+      const descLines = pdf.splitTextToSize(String(r.breakdownReason || "-"), 56);
+      const itemLines = pdf.splitTextToSize(String(r.item || "-"), 42);
+      const catLines = pdf.splitTextToSize(String(r.category || "-"), 30);
+      const lineCount = Math.max(descLines.length, itemLines.length, catLines.length, 1);
       const rowH = lineCount * 4 + 3;
 
       if (y + rowH > pageH - 14) {
@@ -460,17 +494,16 @@ async function exportPDF() {
       pdf.setTextColor(15, 23, 42);
       pdf.text(String(r.date || "-"), margin + 1, y);
       pdf.text(String(r.invoiceNo || "-").slice(0, 14), margin + 23, y);
-      pdf.text(String(r.groupType || "-"), margin + 48, y);
-      pdf.text(String(r.costCenter || "-"), margin + 68, y);
-      pdf.text(catLines, margin + 93, y);
-      pdf.text(faultLines, margin + 128, y);
-      pdf.text(itemLines, margin + 188, y);
+      pdf.text(dept, margin + 48, y);
+      pdf.text(cc, margin + 73, y);
+      pdf.text(catLines, margin + 100, y);
+      pdf.text(descLines, margin + 132, y);
+      pdf.text(itemLines, margin + 192, y);
       pdf.text(Number(r.amount || 0).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), pageW - margin - 2, y, { align: "right" });
 
       y += rowH;
     });
 
-    // Grand Total row
     if (y + 10 > pageH - 10) {
       pdf.addPage();
       drawHeader();
@@ -492,54 +525,56 @@ async function exportPDF() {
 
 function render() {
   refreshFaultDatalists();
-  const sumGroup = g => records.filter(r => r.groupType === g).reduce((a,b) => a + b.amount, 0);
-  const sumCenter = c => records.filter(r => r.costCenter === c).reduce((a,b) => a + b.amount, 0);
-  const vSum = sumGroup("Vehicle"), pSum = sumGroup("Plant"), mSum = sumGroup("Marketing");
-  document.getElementById("kpiTotal").textContent = fmt(vSum + pSum + mSum);
-  document.getElementById("kpiVehicle").textContent = fmt(vSum);
-  document.getElementById("kpiPlants").textContent = fmt(pSum);
+  const sumGroup = g => records.filter(r => normalizeDept(r.groupType) === g).reduce((a,b) => a + Number(b.amount || 0), 0);
+  const sumCenter = c => records.filter(r => normalizeCostCenter(r.costCenter, r.groupType) === c).reduce((a,b) => a + Number(b.amount || 0), 0);
+  const tSum = sumGroup("Transport"), pSum = sumGroup("Production"), mSum = sumGroup("Marketing");
+  document.getElementById("kpiTotal").textContent = fmt(tSum + pSum + mSum);
+  document.getElementById("kpiTransport").textContent = fmt(tSum);
+  document.getElementById("kpiProduction").textContent = fmt(pSum);
   document.getElementById("kpiMarketing").textContent = fmt(mSum);
-  const centers = ["Vehicle Fleet", "Plant 1", "Plant 2", "Plant 3", "Marketing"];
+  const centers = ["Vehicle Fleet", "Head Office", "Powder Plant", "Factory", "Marketing"];
   document.getElementById("deptCards").innerHTML = centers.map(c =>
     `<div class="card"><div class="kpi-label">${c}</div><div class="kpi-val" style="font-size:1.05rem">${fmt(sumCenter(c))}</div></div>`
   ).join("");
   const filtered = getFiltered();
   document.getElementById("tbody").innerHTML = filtered.map(r => {
-    const cls = r.groupType === "Vehicle" ? "b-vehicle" : r.groupType === "Plant" ? "b-plant" : "b-marketing";
+    const dept = normalizeDept(r.groupType);
+    const cc = normalizeCostCenter(r.costCenter, dept);
+    const cls = dept === "Transport" ? "b-transport" : dept === "Production" ? "b-production" : "b-marketing";
     return `<tr>
       <td>${r.date}</td><td><strong>${r.invoiceNo || "-"}</strong></td>
-      <td><span class="badge ${cls}">${r.groupType}</span></td><td>${r.costCenter}</td>
+      <td><span class="badge ${cls}">${dept}</span></td><td>${cc}</td>
       <td>${r.category}</td><td>${r.breakdownReason || "-"}</td><td>${r.item}</td>
       <td>${fmt(r.amount)}</td>
       <td class="no-print"><button onclick="editRow(${r.id})">Edit</button> <button class="danger" onclick="delRow(${r.id})">Del</button></td>
     </tr>`;
   }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted)">No records</td></tr>`;
-  drawCharts(vSum, pSum, mSum);
+  drawCharts(tSum, pSum, mSum);
 }
 
-function drawCharts(vSum, pSum, mSum) {
+function drawCharts(tSum, pSum, mSum) {
   const isLight = document.body.classList.contains("light");
   const tickColor = isLight ? "#334155" : "#cbd5e1";
   const gridColor = isLight ? "rgba(15,23,42,0.1)" : "rgba(148,163,184,0.16)";
   const months = [...new Set(records.map(r => (r.date || "").slice(0,7)).filter(Boolean))].sort();
-  const byMG = (m, g) => records.filter(r => (r.date || "").startsWith(m) && r.groupType === g).reduce((a,b) => a + b.amount, 0);
+  const byMG = (m, g) => records.filter(r => (r.date || "").startsWith(m) && normalizeDept(r.groupType) === g).reduce((a,b) => a + Number(b.amount || 0), 0);
   trendChart?.destroy();
   trendChart = new Chart(document.getElementById("trendChart"), {
     type: "bar",
     data: {
       labels: months,
       datasets: [
-        { label: "Vehicles", data: months.map(m => byMG(m,"Vehicle")), backgroundColor: "#f59e0b" },
-        { label: "Plants 1–3", data: months.map(m => byMG(m,"Plant")), backgroundColor: "#22c55e" },
+        { label: "Transport", data: months.map(m => byMG(m,"Transport")), backgroundColor: "#f59e0b" },
+        { label: "Production", data: months.map(m => byMG(m,"Production")), backgroundColor: "#22c55e" },
         { label: "Marketing", data: months.map(m => byMG(m,"Marketing")), backgroundColor: "#a855f7" }
       ]
     },
-    options: { responsive: true, plugins: { title: { display: true, text: "Monthly Spend by Group (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } }, scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } }
+    options: { responsive: true, plugins: { title: { display: true, text: "Monthly Spend by Department (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } }, scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } }
   });
   splitChart?.destroy();
   splitChart = new Chart(document.getElementById("splitChart"), {
     type: "doughnut",
-    data: { labels: ["Vehicles", "Plants 1–3 Combined", "Marketing"], datasets: [{ data: [vSum, pSum, mSum], backgroundColor: ["#f59e0b","#22c55e","#a855f7"] }] },
+    data: { labels: ["Transport", "Production Combined", "Marketing"], datasets: [{ data: [tSum, pSum, mSum], backgroundColor: ["#f59e0b","#22c55e","#a855f7"] }] },
     options: { responsive: true, plugins: { title: { display: true, text: "Total Split (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } } }
   });
 }
