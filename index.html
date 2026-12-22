@@ -421,99 +421,25 @@ async function exportPDF() {
     const mSum = sumGroup(filtered, "Marketing");
     const gTotal = tSum + pSum + mSum;
 
-    const captureCleanChart = async (canvasId, title, widthPx, heightPx) => {
-      const srcCanvas = document.getElementById(canvasId);
-      const tempWrap = document.createElement("div");
-      tempWrap.style.cssText = `position:fixed;left:-9999px;top:0;width:${widthPx}px;height:${heightPx}px;background:#ffffff;padding:18px;border:1px solid #cbd5e1;border-radius:10px;`;
-      const tempCanvas = document.createElement("canvas");
-      tempCanvas.width = widthPx - 36;
-      tempCanvas.height = heightPx - 36;
-      tempWrap.appendChild(tempCanvas);
-      document.body.appendChild(tempWrap);
-
-      const isDoughnut = srcCanvas.id === "splitChart";
-      const months = [...new Set(filtered.map(r => (r.date || "").slice(0, 7)).filter(Boolean))].sort();
-      const byMG = (m, g) => filtered.filter(r => (r.date || "").startsWith(m) && normalizeDept(r.groupType) === g).reduce((a, b) => a + Number(b.amount || 0), 0);
-
-      const tempChart = new Chart(tempCanvas, {
-        type: isDoughnut ? "doughnut" : "bar",
-        data: isDoughnut
-          ? {
-              labels: ["Transport", "Production Combined", "Marketing"],
-              datasets: [{
-                data: [tSum, pSum, mSum],
-                backgroundColor: ["#f59e0b", "#22c55e", "#a855f7"],
-                borderColor: "#ffffff",
-                borderWidth: 2
-              }]
-            }
-          : {
-              labels: months,
-              datasets: [
-                { label: "Transport", data: months.map(m => byMG(m, "Transport")), backgroundColor: "#f59e0b" },
-                { label: "Production", data: months.map(m => byMG(m, "Production")), backgroundColor: "#22c55e" },
-                { label: "Marketing", data: months.map(m => byMG(m, "Marketing")), backgroundColor: "#a855f7" }
-              ]
-            },
-        options: {
-          responsive: false,
-          animation: false,
-          maintainAspectRatio: false,
-          cutout: isDoughnut ? "58%" : undefined,
-          plugins: {
-            title: { display: true, text: title, color: "#0f172a", font: { size: 16, weight: "bold" }, padding: { bottom: 12 } },
-            legend: { position: "top", labels: { color: "#0f172a", font: { size: 12 } } }
-          },
-          scales: isDoughnut
-            ? {}
-            : {
-                x: { ticks: { color: "#334155" }, grid: { color: "rgba(15,23,42,0.08)" } },
-                y: { ticks: { color: "#334155" }, grid: { color: "rgba(15,23,42,0.08)" } }
-              }
-        }
-      });
-
-      await new Promise(r => setTimeout(r, 80));
-      const imgData = tempCanvas.toDataURL("image/png", 1.0);
-      tempChart.destroy();
-      tempWrap.remove();
-      return imgData;
-    };
-
-    // --- PAGE 1: Header + Summary + Clean Side-by-Side Charts ---
+    // --- PAGE 1: Header + Summary + Charts ---
     pdf.setFillColor(15, 23, 42);
-    pdf.rect(0, 0, pageW, 20, "F");
+    pdf.rect(0, 0, pageW, 22, "F");
     pdf.setTextColor(255, 255, 255);
     pdf.setFontSize(14);
-    pdf.text("MaintTrack Pro Cloud — Sola Chemical Company (Pvt) Ltd", margin, 13);
+    pdf.text("MaintTrack Pro Cloud — Sola Chemical Company (Pvt) Ltd", margin, 14);
 
     pdf.setTextColor(15, 23, 42);
-    pdf.setFontSize(9.5);
-    pdf.text(`Generated: ${new Date().toLocaleString()} | Records: ${filtered.length}`, margin, 27);
-    pdf.text(`Total: ${fmt(gTotal)}  |  Transport: ${fmt(tSum)}  |  Production: ${fmt(pSum)}  |  Marketing: ${fmt(mSum)}`, margin, 33);
+    pdf.setFontSize(10);
+    pdf.text(`Generated: ${new Date().toLocaleString()} | Records: ${filtered.length}`, margin, 29);
+    pdf.text(`Total: ${fmt(gTotal)}  |  Transport: ${fmt(tSum)}  |  Production: ${fmt(pSum)}  |  Marketing: ${fmt(mSum)}`, margin, 35);
     pdf.text(
       `Breakdown:  Head Office: ${fmt(sumCenter(filtered, "Head Office"))}  |  Powder Plant: ${fmt(sumCenter(filtered, "Powder Plant"))}  |  Factory: ${fmt(sumCenter(filtered, "Factory"))}`,
       margin,
-      39
+      41
     );
 
-    const [barImg, donutImg] = await Promise.all([
-      captureCleanChart("trendChart", "Monthly Spend by Department (LKR)", 760, 520),
-      captureCleanChart("splitChart", "Total Split (LKR)", 620, 520)
-    ]);
-
-    const gap = 8;
-    const usableW = pageW - margin * 2 - gap;
-    const barW = usableW * 0.56;
-    const donutW = usableW * 0.44;
-    const chartH = 128;
-
-    pdf.setDrawColor(203, 213, 225);
-    pdf.roundedRect(margin, 46, barW, chartH, 3, 3, "S");
-    pdf.addImage(barImg, "PNG", margin + 2, 48, barW - 4, chartH - 4);
-
-    pdf.roundedRect(margin + barW + gap, 46, donutW, chartH, 3, 3, "S");
-    pdf.addImage(donutImg, "PNG", margin + barW + gap + 2, 48, donutW - 4, chartH - 4);
+    const chartsCanvas = await html2canvas(document.getElementById("chartsSection"), { scale: 2, useCORS: true });
+    pdf.addImage(chartsCanvas.toDataURL("image/png"), "PNG", margin, 46, pageW - margin * 2, 115);
 
     // --- PAGE 2+: Detailed Expense Table ---
     pdf.addPage();
@@ -590,12 +516,13 @@ async function exportPDF() {
     pdf.text(fmt(gTotal), pageW - margin - 2, y + 4.5, { align: "right" });
 
     pdf.save("MaintTrack_Pro_Cloud_Report.pdf");
-    statusEl.textContent = "PDF report downloaded with clean charts & details page!";
+    statusEl.textContent = "PDF report downloaded with details page!";
   } catch (err) {
     console.error(err);
     window.print();
   }
 }
+
 function render() {
   refreshFaultDatalists();
   const sumGroup = g => records.filter(r => normalizeDept(r.groupType) === g).reduce((a,b) => a + Number(b.amount || 0), 0);
