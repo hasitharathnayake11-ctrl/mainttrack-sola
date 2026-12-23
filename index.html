@@ -9,9 +9,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0b1220;
-      --card: #131d31;
-      --card-2: #0d1526;
+      --bg: #070d18;
+      --card: rgba(19, 29, 49, 0.92);
+      --card-2: #0d1627;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --border: rgba(148, 163, 184, 0.18);
@@ -21,35 +21,47 @@
       --marketing: #a855f7;
       --danger: #ef4444;
       --ok: #10b981;
-      --shadow: 0 10px 25px -12px rgba(0, 0, 0, 0.45);
+      --shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.65);
     }
     body.light {
-      --bg: #f1f5f9;
+      --bg: #eef2f6;
       --card: #ffffff;
       --card-2: #f8fafc;
       --text: #0f172a;
       --muted: #475569;
-      --border: rgba(15, 23, 42, 0.14);
-      --shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.15);
+      --border: rgba(15, 23, 42, 0.12);
+      --shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.16);
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
     body {
       margin: 0;
-      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 40%), var(--bg);
+      background:
+        radial-gradient(900px 420px at 8% -5%, rgba(56, 189, 248, 0.14), transparent 55%),
+        radial-gradient(700px 380px at 95% 0%, rgba(245, 158, 11, 0.10), transparent 50%),
+        var(--bg);
       color: var(--text);
       padding: 18px;
     }
-    .wrap { max-width: 1320px; margin: 0 auto; }
+    .wrap { max-width: 1340px; margin: 0 auto; }
 
-    /* Brand Header */
+    /* Advance Brand Header */
     .brand-header {
-      background: #ffffff;
+      background: linear-gradient(135deg, #ffffff 0%, #fffdf7 72%, #fef9e7 100%);
       color: #0f172a;
-      border-radius: 14px;
-      padding: 14px 18px 12px;
-      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px 14px;
+      border: 1px solid rgba(234, 179, 8, 0.35);
       box-shadow: var(--shadow);
       margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .brand-header::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 4px;
+      background: linear-gradient(90deg, #f59e0b, #eab308, #38bdf8, #22c55e);
     }
     .brand-top {
       display: flex;
@@ -57,52 +69,76 @@
       justify-content: space-between;
       align-items: center;
       gap: 14px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #eab308;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid rgba(234, 179, 8, 0.55);
     }
     .brand-banner {
       display: flex;
       align-items: center;
       gap: 14px;
-      min-width: 240px;
+      min-width: 260px;
+    }
+    .brand-title {
+      font-size: clamp(1.05rem, 2vw, 1.42rem);
+      font-weight: 900;
+      color: #334155;
+      letter-spacing: -0.01em;
+      line-height: 1.12;
+    }
+    .brand-dept {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.14em;
+      margin-top: 3px;
+      text-transform: uppercase;
+    }
+    .brand-sys {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #64748b;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+      text-transform: uppercase;
     }
     .brand-meta {
       text-align: right;
       font-size: 0.82rem;
       color: #475569;
+      background: rgba(15, 23, 42, 0.04);
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
     }
     .brand-meta strong {
       display: block;
       color: #0f172a;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
     }
 
-    .sub { color: var(--muted); font-size: 0.87rem; margin-top: 2px; }
+    .sub { color: var(--muted); font-size: 0.86rem; }
     .sync-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 14px; margin-bottom: 16px; font-size: 0.86rem; box-shadow: var(--shadow);
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+      padding: 10px 16px; margin-bottom: 16px; font-size: 0.86rem; box-shadow: var(--shadow);
     }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 7px; background: var(--muted); }
-    .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(16,185,129,.2); }
-    .dot.sync { background: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.2); }
-    .dot.err { background: var(--danger); box-shadow: 0 0 0 3px rgba(239,68,68,.2); }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 8px; background: var(--muted); }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 0 4px rgba(16,185,129,.22); }
+    .dot.sync { background: var(--accent); box-shadow: 0 0 0 4px rgba(56,189,248,.22); }
+    .dot.err { background: var(--danger); box-shadow: 0 0 0 4px rgba(239,68,68,.22); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
     button, select, input {
       background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 12px; border-radius: 9px; font-size: 0.88rem; transition: 0.15s ease;
+      padding: 9px 12px; border-radius: 10px; font-size: 0.87rem; transition: 0.16s ease;
     }
-    .brand-header button {
-      background: #f1f5f9;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-    }
-    .brand-header button.primary { background: #38bdf8; color: #061220; border: none; }
-    .brand-header button.sync-btn { background: #0284c7; color: #fff; border: none; }
-    .brand-header button.pdf-btn { background: #10b981; color: #04130d; border: none; }
+    .brand-header button { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+    .brand-header button.primary { background: #0ea5e9; color: #ffffff; border: none; }
+    .brand-header button.sync-btn { background: #0284c7; color: #ffffff; border: none; }
+    .brand-header button.pdf-btn { background: #059669; color: #ffffff; border: none; }
     .brand-header button.danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
 
-    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.16); }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.18); }
     button { cursor: pointer; font-weight: 600; white-space: nowrap; }
     button:hover { filter: brightness(1.06); transform: translateY(-1px); }
     button.primary { background: var(--accent); color: #061220; border: none; }
@@ -111,44 +147,60 @@
     button.danger { background: rgba(239,68,68,.16); color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }
     body.light button.danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
     button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 7px; }
-    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+
+    .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; margin-bottom: 12px; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; box-shadow: var(--shadow);
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 18px; box-shadow: var(--shadow); backdrop-filter: blur(8px);
     }
-    .card.editing { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,.28), var(--shadow); }
-    .kpi-label { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
-    .kpi-val { font-size: 1.32rem; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
-    .grid-dept { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .card.editing { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,.32), var(--shadow); }
+    .kpi-card { position: relative; overflow: hidden; }
+    .kpi-card::after {
+      content: ""; position: absolute; right: -22px; top: -22px; width: 76px; height: 76px;
+      border-radius: 50%; background: var(--kpi-glow, rgba(56,189,248,.12)); pointer-events: none;
+    }
+    .kpi-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; }
+    .kpi-val { font-size: 1.36rem; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .grid-dept { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 16px; }
+
     .form-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
     .edit-pill {
       display: none; background: rgba(56,189,248,.16); color: var(--accent);
-      border: 1px solid rgba(56,189,248,.35); padding: 4px 10px; border-radius: 999px;
+      border: 1px solid rgba(56,189,248,.35); padding: 4px 11px; border-radius: 999px;
       font-size: 0.78rem; font-weight: 700;
     }
     .edit-pill.show { display: inline-flex; align-items: center; gap: 6px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
     .form-btns { display: flex; gap: 8px; align-items: center; }
     .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin: 16px 0; }
     .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .filters input { min-width: 210px; flex: 1; }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
     th {
-      color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
       background: var(--card-2); position: sticky; top: 0; white-space: nowrap;
     }
-    tbody tr:hover { background: rgba(148, 163, 184, 0.06); }
+    tbody tr:nth-child(even) { background: rgba(148, 163, 184, 0.03); }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.08); }
     .nowrap { white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
     .row-actions { display: inline-flex; gap: 6px; white-space: nowrap; }
-    .badge { padding: 4px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; display: inline-block; white-space: nowrap; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; display: inline-block; white-space: nowrap; }
     .b-transport { background: rgba(245,158,11,.18); color: #fbbf24; }
     .b-production { background: rgba(34,197,94,.18); color: #4ade80; }
     .b-marketing { background: rgba(168,85,247,.18); color: #c084fc; }
     .status-msg { font-size: 0.84rem; color: var(--muted); margin-top: 10px; }
     .hint { font-size: 0.78rem; color: var(--muted); margin-top: 10px; }
+
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .brand-meta { text-align: left; width: 100%; }
+      .actions button { flex: 1 1 calc(50% - 6px); text-align: center; }
+    }
     @media print {
       .actions, .sync-bar, #formSection, .filters, .no-print { display: none !important; }
       body { background: #fff; color: #000; padding: 0; }
@@ -161,15 +213,30 @@
   <header class="brand-header">
     <div class="brand-top">
       <div class="brand-banner">
-        <div id="brandHeaderVisual" style="display:flex;align-items:center;gap:14px;">
-          <div style="width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbeb,#facc15 55%,#ea580c 100%);display:flex;align-items:center;justify-content:center;border:2px solid #fdba74;box-shadow:0 0 0 3px rgba(251,146,60,.25);flex-shrink:0;">
-            <span style="font-weight:900;font-style:italic;font-size:1.05rem;color:#7c2d12;letter-spacing:-0.02em;">Sola</span>
-          </div>
-          <div style="line-height:1.18;">
-            <div style="font-size:1.35rem;font-weight:800;color:#64748b;letter-spacing:0.01em;">SOLA CHEMICAL COMPANY (PVT) LTD.</div>
-            <div style="font-size:0.74rem;font-weight:700;color:#94a3b8;letter-spacing:0.12em;margin-top:2px;">ENGINEERING &amp; MAINTENANCE DEPARTMENT</div>
-            <div style="font-size:0.78rem;font-weight:700;color:#64748b;letter-spacing:0.05em;margin-top:2px;">MAINTENANCE MANAGEMENT SYSTEM</div>
-          </div>
+        <svg id="solaBrandSvg" width="74" height="74" viewBox="0 0 120 120" style="flex-shrink:0;display:block;" aria-label="Sola Logo">
+          <defs>
+            <radialGradient id="solaCore" cx="38%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#fffef0"/>
+              <stop offset="45%" stop-color="#fde047"/>
+              <stop offset="85%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#ea580c"/>
+            </radialGradient>
+            <linearGradient id="solaFlame" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="55%" stop-color="#fb923c"/>
+              <stop offset="100%" stop-color="#f97316"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#solaFlame)" opacity="0.94" d="M60 4 C66 15, 76 16, 82 9 C80 21, 90 27, 102 22 C96 33, 102 43, 114 45 C103 52, 104 63, 115 70 C102 74, 99 85, 106 95 C93 93, 86 101, 88 113 C77 105, 67 108, 60 117 C53 108, 43 105, 32 113 C34 101, 27 93, 14 95 C21 85, 18 74, 5 70 C16 63, 17 52, 6 45 C18 43, 24 33, 18 22 C30 27, 40 21, 38 9 C44 16, 54 15, 60 4 Z"/>
+          <circle cx="60" cy="60" r="35" fill="#fed7aa" stroke="#fb923c" stroke-width="3"/>
+          <circle cx="60" cy="60" r="29" fill="url(#solaCore)" stroke="#fef08a" stroke-width="2"/>
+          <ellipse cx="48" cy="43" rx="12" ry="7" transform="rotate(-22 48 43)" fill="#ffffff" opacity="0.58"/>
+          <text x="60" y="67" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="900" font-style="italic" fill="#ffffff" stroke="#b45309" stroke-width="1.2" paint-order="stroke">Sola</text>
+        </svg>
+        <div>
+          <div class="brand-title">SOLA CHEMICAL COMPANY (PVT) LTD.</div>
+          <div class="brand-dept">Engineering &amp; Maintenance Department</div>
+          <div class="brand-sys">Maintenance Management System</div>
         </div>
       </div>
       <div class="brand-meta">
@@ -177,7 +244,7 @@
         <span>Live Google Sheets Sync (Laptop + Phone)</span>
       </div>
     </div>
-    <div class="actions" style="margin-top:12px;">
+    <div class="actions">
       <button class="sync-btn" onclick="pullFromSheet(true)">Sync Now</button>
       <button class="primary" onclick="pushToSheet()">Push Excel Data to Sheet</button>
       <button onclick="toggleTheme()">Theme</button>
@@ -193,10 +260,10 @@
   </div>
 
   <section class="grid-kpi">
-    <div class="card"><div class="kpi-label">Grand Total</div><div class="kpi-val" id="kpiTotal">LKR 0</div></div>
-    <div class="card"><div class="kpi-label">Transport Sum</div><div class="kpi-val" id="kpiTransport" style="color:var(--vehicle)">LKR 0</div></div>
-    <div class="card"><div class="kpi-label">Production Combined</div><div class="kpi-val" id="kpiProduction" style="color:var(--plant)">LKR 0</div></div>
-    <div class="card"><div class="kpi-label">Marketing Dept Sum</div><div class="kpi-val" id="kpiMarketing" style="color:var(--marketing)">LKR 0</div></div>
+    <div class="card kpi-card" style="--kpi-glow:rgba(56,189,248,.16)"><div class="kpi-label">Grand Total</div><div class="kpi-val" id="kpiTotal">LKR 0</div></div>
+    <div class="card kpi-card" style="--kpi-glow:rgba(245,158,11,.18)"><div class="kpi-label">Transport Sum</div><div class="kpi-val" id="kpiTransport" style="color:var(--vehicle)">LKR 0</div></div>
+    <div class="card kpi-card" style="--kpi-glow:rgba(34,197,94,.18)"><div class="kpi-label">Production Combined</div><div class="kpi-val" id="kpiProduction" style="color:var(--plant)">LKR 0</div></div>
+    <div class="card kpi-card" style="--kpi-glow:rgba(168,85,247,.18)"><div class="kpi-label">Marketing Dept Sum</div><div class="kpi-val" id="kpiMarketing" style="color:var(--marketing)">LKR 0</div></div>
   </section>
 
   <section class="grid-dept" id="deptCards"></section>
@@ -261,7 +328,7 @@
       <datalist id="breakdownFilterList"></datalist>
       <input type="text" id="searchText" placeholder="Search invoice, item, description..." oninput="render()" />
     </div>
-    <div style="overflow-x:auto">
+    <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -535,6 +602,29 @@ function exportCSV() {
   a.click();
 }
 
+async function getSvgLogoPngDataUrl() {
+  const svgEl = document.getElementById("solaBrandSvg");
+  if (!svgEl) return null;
+  try {
+    const xml = new XMLSerializer().serializeToString(svgEl);
+    const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+    const img = new Image();
+    await new Promise(resolve => {
+      img.onload = resolve;
+      img.onerror = resolve;
+      img.src = svgUrl;
+    });
+    if (!img.complete || !img.naturalWidth) return null;
+    const c = document.createElement("canvas");
+    c.width = 240;
+    c.height = 240;
+    c.getContext("2d").drawImage(img, 0, 0, 240, 240);
+    return c.toDataURL("image/png");
+  } catch {
+    return null;
+  }
+}
+
 async function exportPDF() {
   const statusEl = document.getElementById("pdfStatus");
   statusEl.textContent = "Generating PDF report...";
@@ -553,25 +643,27 @@ async function exportPDF() {
     const pSum = sumGroup(filtered, "Production");
     const mSum = sumGroup(filtered, "Marketing");
     const gTotal = tSum + pSum + mSum;
+    const logoPng = await getSvgLogoPngDataUrl();
 
     const drawPdfBrandHeader = (subLabel) => {
       pdf.setFillColor(255, 255, 255);
-      pdf.rect(0, 0, pageW, 26, "F");
-      pdf.setFillColor(245, 158, 11);
-      pdf.circle(margin + 8, 13, 7, "F");
-      pdf.setTextColor(124, 45, 18);
-      pdf.setFontSize(7.5);
-      pdf.text("Sola", margin + 8, 15.2, { align: "center" });
+      pdf.rect(0, 0, pageW, 27, "F");
+      if (logoPng) {
+        pdf.addImage(logoPng, "PNG", margin, 3.5, 19.5, 19.5);
+      } else {
+        pdf.setFillColor(245, 158, 11);
+        pdf.circle(margin + 9, 13.5, 7, "F");
+      }
       pdf.setTextColor(15, 23, 42);
-      pdf.setFontSize(12.5);
-      pdf.text("SOLA CHEMICAL COMPANY (PVT) LTD.", margin + 19, 11.5);
+      pdf.setFontSize(13);
+      pdf.text("SOLA CHEMICAL COMPANY (PVT) LTD.", margin + 23, 11.5);
       pdf.setFontSize(8);
       pdf.setTextColor(71, 85, 105);
-      pdf.text("ENGINEERING & MAINTENANCE DEPARTMENT — MAINTENANCE MANAGEMENT SYSTEM", margin + 19, 18.5);
+      pdf.text("ENGINEERING & MAINTENANCE DEPARTMENT — MAINTENANCE MANAGEMENT SYSTEM", margin + 23, 18.8);
       pdf.text(subLabel, pageW - margin, 14, { align: "right" });
       pdf.setDrawColor(234, 179, 8);
       pdf.setLineWidth(0.8);
-      pdf.line(margin, 24.5, pageW - margin, 24.5);
+      pdf.line(margin, 25.2, pageW - margin, 25.2);
       pdf.setLineWidth(0.2);
     };
 
@@ -629,11 +721,11 @@ async function exportPDF() {
 
     pdf.setTextColor(15, 23, 42);
     pdf.setFontSize(9.5);
-    pdf.text(`Generated: ${new Date().toLocaleString()} | Records: ${filtered.length}`, margin, 32);
-    pdf.text(`Total: ${fmt(gTotal)}  |  Transport: ${fmt(tSum)}  |  Production: ${fmt(pSum)}  |  Marketing: ${fmt(mSum)}`, margin, 38);
+    pdf.text(`Generated: ${new Date().toLocaleString()} | Records: ${filtered.length}`, margin, 33);
+    pdf.text(`Total: ${fmt(gTotal)}  |  Transport: ${fmt(tSum)}  |  Production: ${fmt(pSum)}  |  Marketing: ${fmt(mSum)}`, margin, 39);
     pdf.text(
       `Breakdown:  Head Office: ${fmt(sumCenter(filtered, "Head Office"))}  |  Powder Plant: ${fmt(sumCenter(filtered, "Powder Plant"))}  |  Factory: ${fmt(sumCenter(filtered, "Factory"))}`,
-      margin, 44
+      margin, 45
     );
 
     const [barImg, donutImg] = await Promise.all([
@@ -645,20 +737,20 @@ async function exportPDF() {
     const usableW = pageW - margin * 2 - gap;
     const barW = usableW * 0.56;
     const donutW = usableW * 0.44;
-    const chartH = 128;
+    const chartH = 126;
 
     pdf.setDrawColor(203, 213, 225);
-    pdf.roundedRect(margin, 50, barW, chartH, 3, 3, "S");
-    pdf.addImage(barImg, "PNG", margin + 2, 52, barW - 4, chartH - 4);
-    pdf.roundedRect(margin + barW + gap, 50, donutW, chartH, 3, 3, "S");
-    pdf.addImage(donutImg, "PNG", margin + barW + gap + 2, 52, donutW - 4, chartH - 4);
+    pdf.roundedRect(margin, 51, barW, chartH, 3, 3, "S");
+    pdf.addImage(barImg, "PNG", margin + 2, 53, barW - 4, chartH - 4);
+    pdf.roundedRect(margin + barW + gap, 51, donutW, chartH, 3, 3, "S");
+    pdf.addImage(donutImg, "PNG", margin + barW + gap + 2, 53, donutW - 4, chartH - 4);
 
     pdf.addPage();
-    let y = 34;
+    let y = 35;
 
     const drawHeader = () => {
       drawPdfBrandHeader("Detailed Expense Report");
-      y = 34;
+      y = 35;
 
       pdf.setFillColor(226, 232, 240);
       pdf.rect(margin, y - 5, pageW - margin * 2, 7.5, "F");
