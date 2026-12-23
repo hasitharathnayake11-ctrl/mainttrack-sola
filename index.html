@@ -41,7 +41,7 @@
     }
     .wrap { max-width: 1320px; margin: 0 auto; }
 
-    /* Brand Header with Logo */
+    /* Brand Header */
     .brand-header {
       background: #ffffff;
       color: #0f172a;
@@ -65,13 +65,6 @@
       align-items: center;
       gap: 14px;
       min-width: 240px;
-    }
-    .brand-banner img {
-      height: 64px;
-      width: auto;
-      max-width: 100%;
-      object-fit: contain;
-      display: block;
     }
     .brand-meta {
       text-align: right;
@@ -168,7 +161,16 @@
   <header class="brand-header">
     <div class="brand-top">
       <div class="brand-banner">
-        <img id="brandLogoImg" src="./logo-header.png" alt="Sola Chemical Company (Pvt) Ltd — Engineering & Maintenance Department" />
+        <div id="brandHeaderVisual" style="display:flex;align-items:center;gap:14px;">
+          <div style="width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbeb,#facc15 55%,#ea580c 100%);display:flex;align-items:center;justify-content:center;border:2px solid #fdba74;box-shadow:0 0 0 3px rgba(251,146,60,.25);flex-shrink:0;">
+            <span style="font-weight:900;font-style:italic;font-size:1.05rem;color:#7c2d12;letter-spacing:-0.02em;">Sola</span>
+          </div>
+          <div style="line-height:1.18;">
+            <div style="font-size:1.35rem;font-weight:800;color:#64748b;letter-spacing:0.01em;">SOLA CHEMICAL COMPANY (PVT) LTD.</div>
+            <div style="font-size:0.74rem;font-weight:700;color:#94a3b8;letter-spacing:0.12em;margin-top:2px;">ENGINEERING &amp; MAINTENANCE DEPARTMENT</div>
+            <div style="font-size:0.78rem;font-weight:700;color:#64748b;letter-spacing:0.05em;margin-top:2px;">MAINTENANCE MANAGEMENT SYSTEM</div>
+          </div>
+        </div>
       </div>
       <div class="brand-meta">
         <strong>MaintTrack Pro Cloud (LKR)</strong>
@@ -552,40 +554,20 @@ async function exportPDF() {
     const mSum = sumGroup(filtered, "Marketing");
     const gTotal = tSum + pSum + mSum;
 
-    // Load Brand Logo Image (same-origin)
-    const loadLogoDataUrl = () => new Promise(resolve => {
-      const img = document.getElementById("brandLogoImg");
-      if (!img || !img.complete || !img.naturalWidth) return resolve(null);
-      try {
-        const c = document.createElement("canvas");
-        c.width = img.naturalWidth;
-        c.height = img.naturalHeight;
-        c.getContext("2d").drawImage(img, 0, 0);
-        resolve(c.toDataURL("image/png"));
-      } catch {
-        resolve(null);
-      }
-    });
-
-    const logoDataUrl = await loadLogoDataUrl();
-
     const drawPdfBrandHeader = (subLabel) => {
       pdf.setFillColor(255, 255, 255);
       pdf.rect(0, 0, pageW, 26, "F");
-      if (logoDataUrl) {
-        const props = pdf.getImageProperties(logoDataUrl);
-        const h = 18;
-        const w = Math.min(pageW - margin * 2 - 55, (props.width / props.height) * h);
-        pdf.addImage(logoDataUrl, "PNG", margin, 3.5, w, h);
-      } else {
-        pdf.setTextColor(15, 23, 42);
-        pdf.setFontSize(13);
-        pdf.text("SOLA CHEMICAL COMPANY (PVT) LTD.", margin, 12);
-        pdf.setFontSize(8.5);
-        pdf.text("ENGINEERING & MAINTENANCE DEPARTMENT — MAINTENANCE MANAGEMENT SYSTEM", margin, 18);
-      }
+      pdf.setFillColor(245, 158, 11);
+      pdf.circle(margin + 8, 13, 7, "F");
+      pdf.setTextColor(124, 45, 18);
+      pdf.setFontSize(7.5);
+      pdf.text("Sola", margin + 8, 15.2, { align: "center" });
+      pdf.setTextColor(15, 23, 42);
+      pdf.setFontSize(12.5);
+      pdf.text("SOLA CHEMICAL COMPANY (PVT) LTD.", margin + 19, 11.5);
+      pdf.setFontSize(8);
       pdf.setTextColor(71, 85, 105);
-      pdf.setFontSize(8.5);
+      pdf.text("ENGINEERING & MAINTENANCE DEPARTMENT — MAINTENANCE MANAGEMENT SYSTEM", margin + 19, 18.5);
       pdf.text(subLabel, pageW - margin, 14, { align: "right" });
       pdf.setDrawColor(234, 179, 8);
       pdf.setLineWidth(0.8);
@@ -643,7 +625,6 @@ async function exportPDF() {
       return imgData;
     };
 
-    // --- PAGE 1: Brand Header + Summary + Clean Side-by-Side Charts ---
     drawPdfBrandHeader("MaintTrack Pro Cloud");
 
     pdf.setTextColor(15, 23, 42);
@@ -672,7 +653,6 @@ async function exportPDF() {
     pdf.roundedRect(margin + barW + gap, 50, donutW, chartH, 3, 3, "S");
     pdf.addImage(donutImg, "PNG", margin + barW + gap + 2, 52, donutW - 4, chartH - 4);
 
-    // --- PAGE 2+: Brand Header + Detailed Expense Table ---
     pdf.addPage();
     let y = 34;
 
