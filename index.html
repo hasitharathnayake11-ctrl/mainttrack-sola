@@ -40,11 +40,50 @@
       padding: 18px;
     }
     .wrap { max-width: 1320px; margin: 0 auto; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 14px; margin-bottom: 14px;
+
+    /* Brand Header with Logo */
+    .brand-header {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 14px 18px 12px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
     }
-    h1 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+    .brand-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #eab308;
+    }
+    .brand-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 240px;
+    }
+    .brand-banner img {
+      height: 64px;
+      width: auto;
+      max-width: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .brand-meta {
+      text-align: right;
+      font-size: 0.82rem;
+      color: #475569;
+    }
+    .brand-meta strong {
+      display: block;
+      color: #0f172a;
+      font-size: 0.96rem;
+    }
+
     .sub { color: var(--muted); font-size: 0.87rem; margin-top: 2px; }
     .sync-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
@@ -60,9 +99,19 @@
       background: var(--card-2); color: var(--text); border: 1px solid var(--border);
       padding: 9px 12px; border-radius: 9px; font-size: 0.88rem; transition: 0.15s ease;
     }
+    .brand-header button {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+    .brand-header button.primary { background: #38bdf8; color: #061220; border: none; }
+    .brand-header button.sync-btn { background: #0284c7; color: #fff; border: none; }
+    .brand-header button.pdf-btn { background: #10b981; color: #04130d; border: none; }
+    .brand-header button.danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+
     input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.16); }
     button { cursor: pointer; font-weight: 600; white-space: nowrap; }
-    button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    button:hover { filter: brightness(1.06); transform: translateY(-1px); }
     button.primary { background: var(--accent); color: #061220; border: none; }
     button.sync-btn { background: #0284c7; color: #fff; border: none; }
     button.pdf-btn { background: var(--ok); color: #04130d; border: none; }
@@ -116,12 +165,17 @@
 </head>
 <body>
 <div class="wrap" id="reportRoot">
-  <header>
-    <div>
-      <h1>MaintTrack Pro Cloud (LKR)</h1>
-      <div class="sub">Sola Chemical Company (Pvt) Ltd — Live Google Sheets Sync (Laptop + Phone)</div>
+  <header class="brand-header">
+    <div class="brand-top">
+      <div class="brand-banner">
+        <img id="brandLogoImg" src="./logo-header.png" alt="Sola Chemical Company (Pvt) Ltd — Engineering & Maintenance Department" />
+      </div>
+      <div class="brand-meta">
+        <strong>MaintTrack Pro Cloud (LKR)</strong>
+        <span>Live Google Sheets Sync (Laptop + Phone)</span>
+      </div>
     </div>
-    <div class="actions">
+    <div class="actions" style="margin-top:12px;">
       <button class="sync-btn" onclick="pullFromSheet(true)">Sync Now</button>
       <button class="primary" onclick="pushToSheet()">Push Excel Data to Sheet</button>
       <button onclick="toggleTheme()">Theme</button>
@@ -498,6 +552,47 @@ async function exportPDF() {
     const mSum = sumGroup(filtered, "Marketing");
     const gTotal = tSum + pSum + mSum;
 
+    // Load Brand Logo Image (same-origin)
+    const loadLogoDataUrl = () => new Promise(resolve => {
+      const img = document.getElementById("brandLogoImg");
+      if (!img || !img.complete || !img.naturalWidth) return resolve(null);
+      try {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        c.getContext("2d").drawImage(img, 0, 0);
+        resolve(c.toDataURL("image/png"));
+      } catch {
+        resolve(null);
+      }
+    });
+
+    const logoDataUrl = await loadLogoDataUrl();
+
+    const drawPdfBrandHeader = (subLabel) => {
+      pdf.setFillColor(255, 255, 255);
+      pdf.rect(0, 0, pageW, 26, "F");
+      if (logoDataUrl) {
+        const props = pdf.getImageProperties(logoDataUrl);
+        const h = 18;
+        const w = Math.min(pageW - margin * 2 - 55, (props.width / props.height) * h);
+        pdf.addImage(logoDataUrl, "PNG", margin, 3.5, w, h);
+      } else {
+        pdf.setTextColor(15, 23, 42);
+        pdf.setFontSize(13);
+        pdf.text("SOLA CHEMICAL COMPANY (PVT) LTD.", margin, 12);
+        pdf.setFontSize(8.5);
+        pdf.text("ENGINEERING & MAINTENANCE DEPARTMENT — MAINTENANCE MANAGEMENT SYSTEM", margin, 18);
+      }
+      pdf.setTextColor(71, 85, 105);
+      pdf.setFontSize(8.5);
+      pdf.text(subLabel, pageW - margin, 14, { align: "right" });
+      pdf.setDrawColor(234, 179, 8);
+      pdf.setLineWidth(0.8);
+      pdf.line(margin, 24.5, pageW - margin, 24.5);
+      pdf.setLineWidth(0.2);
+    };
+
     const captureCleanChart = async (canvasId, title, widthPx, heightPx) => {
       const srcCanvas = document.getElementById(canvasId);
       const tempWrap = document.createElement("div");
@@ -548,19 +643,16 @@ async function exportPDF() {
       return imgData;
     };
 
-    pdf.setFillColor(15, 23, 42);
-    pdf.rect(0, 0, pageW, 20, "F");
-    pdf.setTextColor(255, 255, 255);
-    pdf.setFontSize(14);
-    pdf.text("MaintTrack Pro Cloud — Sola Chemical Company (Pvt) Ltd", margin, 13);
+    // --- PAGE 1: Brand Header + Summary + Clean Side-by-Side Charts ---
+    drawPdfBrandHeader("MaintTrack Pro Cloud");
 
     pdf.setTextColor(15, 23, 42);
     pdf.setFontSize(9.5);
-    pdf.text(`Generated: ${new Date().toLocaleString()} | Records: ${filtered.length}`, margin, 27);
-    pdf.text(`Total: ${fmt(gTotal)}  |  Transport: ${fmt(tSum)}  |  Production: ${fmt(pSum)}  |  Marketing: ${fmt(mSum)}`, margin, 33);
+    pdf.text(`Generated: ${new Date().toLocaleString()} | Records: ${filtered.length}`, margin, 32);
+    pdf.text(`Total: ${fmt(gTotal)}  |  Transport: ${fmt(tSum)}  |  Production: ${fmt(pSum)}  |  Marketing: ${fmt(mSum)}`, margin, 38);
     pdf.text(
       `Breakdown:  Head Office: ${fmt(sumCenter(filtered, "Head Office"))}  |  Powder Plant: ${fmt(sumCenter(filtered, "Powder Plant"))}  |  Factory: ${fmt(sumCenter(filtered, "Factory"))}`,
-      margin, 39
+      margin, 44
     );
 
     const [barImg, donutImg] = await Promise.all([
@@ -575,21 +667,18 @@ async function exportPDF() {
     const chartH = 128;
 
     pdf.setDrawColor(203, 213, 225);
-    pdf.roundedRect(margin, 46, barW, chartH, 3, 3, "S");
-    pdf.addImage(barImg, "PNG", margin + 2, 48, barW - 4, chartH - 4);
-    pdf.roundedRect(margin + barW + gap, 46, donutW, chartH, 3, 3, "S");
-    pdf.addImage(donutImg, "PNG", margin + barW + gap + 2, 48, donutW - 4, chartH - 4);
+    pdf.roundedRect(margin, 50, barW, chartH, 3, 3, "S");
+    pdf.addImage(barImg, "PNG", margin + 2, 52, barW - 4, chartH - 4);
+    pdf.roundedRect(margin + barW + gap, 50, donutW, chartH, 3, 3, "S");
+    pdf.addImage(donutImg, "PNG", margin + barW + gap + 2, 52, donutW - 4, chartH - 4);
 
+    // --- PAGE 2+: Brand Header + Detailed Expense Table ---
     pdf.addPage();
-    let y = 16;
+    let y = 34;
 
     const drawHeader = () => {
-      pdf.setFillColor(15, 23, 42);
-      pdf.rect(0, 0, pageW, 14, "F");
-      pdf.setTextColor(255, 255, 255);
-      pdf.setFontSize(11);
-      pdf.text("MaintTrack Pro Cloud — Detailed Expense Report", margin, 9.5);
-      y = 22;
+      drawPdfBrandHeader("Detailed Expense Report");
+      y = 34;
 
       pdf.setFillColor(226, 232, 240);
       pdf.rect(margin, y - 5, pageW - margin * 2, 7.5, "F");
@@ -654,7 +743,7 @@ async function exportPDF() {
     pdf.text(fmt(gTotal), pageW - margin - 2, y + 4.5, { align: "right" });
 
     pdf.save("MaintTrack_Pro_Cloud_Report.pdf");
-    statusEl.textContent = "PDF report downloaded with clean charts & details page!";
+    statusEl.textContent = "PDF report downloaded with Sola branding, charts & details page!";
   } catch (err) {
     console.error(err);
     window.print();
