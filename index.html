@@ -57,12 +57,7 @@
       color: var(--text);
       padding: 18px 24px;
     }
-    /* FULL LAPTOP SCREEN WIDTH */
-    .wrap {
-      width: 100%;
-      max-width: 100%;
-      margin: 0 auto;
-    }
+    .wrap { width: 100%; max-width: 100%; margin: 0 auto; }
 
     .hero-shell {
       background: var(--surface);
@@ -176,7 +171,7 @@
     .edit-pill { display: none; background: var(--lime); color: #1c2029; padding: 4px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; }
     .edit-pill.show { display: inline-flex; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; align-items: center; }
-    .form-btns { display: flex; gap: 8px; align-items: center; }
+    .form-btns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
     /* AI Scan Review Box */
     .ocr-box {
@@ -189,6 +184,23 @@
     .ocr-progress { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.25); overflow: hidden; margin: 8px 0; }
     .ocr-bar { height: 100%; width: 0%; background: var(--btn-coral); transition: width 0.25s ease; }
     .ocr-raw { width: 100%; min-height: 120px; font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .ocr-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+    /* Confirm Modal */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: rgba(15, 18, 28, 0.45); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 420px;
+      background: var(--surface-strong); border: 1px solid var(--border);
+      border-radius: 22px; padding: 22px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    }
+    .modal-title { margin: 0 0 8px; font-size: 1.05rem; font-weight: 800; }
+    .modal-msg { margin: 0 0 18px; font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+    .modal-btns { display: flex; justify-content: flex-end; gap: 8px; }
 
     .charts { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin: 16px 0; }
     .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
@@ -214,7 +226,7 @@
       .stats-table { text-align: left; }
     }
     @media print {
-      .actions, .sync-bar, #formSection, .filters, .no-print, .bento-cta { display: none !important; }
+      .actions, .sync-bar, #formSection, .filters, .no-print, .bento-cta, .modal-backdrop { display: none !important; }
       body { background: #fff; color: #000; padding: 0; }
       .card, .hero-shell { border: 1px solid #cbd5e1; background: #fff; color: #000; box-shadow: none; }
     }
@@ -274,7 +286,6 @@
           <button class="pdf-btn" onclick="exportPDF()">Export PDF</button>
           <button class="sync-btn" onclick="exportCSV()">CSV</button>
           <button class="sync-btn" onclick="toggleTheme()">Theme</button>
-          <button class="danger" onclick="reloadExcelOnly()">Reset</button>
         </div>
       </div>
     </div>
@@ -333,7 +344,11 @@
         <img id="ocrPreview" class="ocr-preview" alt="Invoice preview" />
         <div>
           <textarea id="ocrRawText" class="ocr-raw" readonly placeholder="AI extracted JSON details will appear here..."></textarea>
-          <div class="hint" style="margin-top:6px">Verify the auto-filled fields above, then click <strong>Save &amp; Sync</strong>.</div>
+          <div class="hint" style="margin-top:6px">Verify the auto-filled fields above, then click <strong>Save &amp; Sync</strong> (or <strong>Cancel Scan</strong> to discard).</div>
+          <div class="ocr-actions">
+            <button type="button" class="btn-sm primary" onclick="document.getElementById('expenseForm').requestSubmit()">Save &amp; Sync</button>
+            <button type="button" class="btn-sm danger" onclick="confirmCancelScan()">Cancel Scan</button>
+          </div>
         </div>
       </div>
     </div>
@@ -380,6 +395,18 @@
     </div>
     <div class="status-msg" id="pdfStatus"></div>
   </section>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-card">
+    <h3 class="modal-title" id="confirmTitle">Confirm Action</h3>
+    <p class="modal-msg" id="confirmMessage">Are you sure?</p>
+    <div class="modal-btns">
+      <button type="button" class="sync-btn btn-sm" id="confirmCancelBtn">No, Keep</button>
+      <button type="button" class="danger btn-sm" id="confirmOkBtn">Yes, Confirm</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -438,6 +465,30 @@ const EXCEL_DATA = [
 
 let records = loadCache();
 let trendChart, splitChart;
+let confirmResolver = null;
+
+function openConfirmModal({ title, message, okText = "Yes, Confirm" }) {
+  return new Promise(resolve => {
+    confirmResolver = resolve;
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmMessage").textContent = message;
+    document.getElementById("confirmOkBtn").textContent = okText;
+    document.getElementById("confirmModal").classList.add("show");
+  });
+}
+function closeConfirmModal(result) {
+  document.getElementById("confirmModal").classList.remove("show");
+  if (confirmResolver) {
+    const fn = confirmResolver;
+    confirmResolver = null;
+    fn(result);
+  }
+}
+document.getElementById("confirmCancelBtn").addEventListener("click", () => closeConfirmModal(false));
+document.getElementById("confirmOkBtn").addEventListener("click", () => closeConfirmModal(true));
+document.getElementById("confirmModal").addEventListener("click", e => {
+  if (e.target.id === "confirmModal") closeConfirmModal(false);
+});
 
 function setSyncState(mode, text) {
   document.getElementById("syncDot").className = "dot " + mode;
@@ -475,6 +526,22 @@ function triggerInvoiceScan() {
   document.getElementById("invoiceFileInput").click();
 }
 function closeOcrBox() { document.getElementById("ocrBox").classList.remove("show"); }
+
+async function confirmCancelScan() {
+  const ok = await openConfirmModal({
+    title: "Cancel AI Scan?",
+    message: "Are you sure you want to cancel this scanned invoice? Auto-filled scan fields will be cleared.",
+    okText: "Yes, Cancel Scan"
+  });
+  if (!ok) return;
+  closeOcrBox();
+  document.getElementById("ocrPreview").removeAttribute("src");
+  document.getElementById("ocrRawText").value = "";
+  document.getElementById("ocrBar").style.width = "0%";
+  if (!document.getElementById("editId").value) {
+    cancelEdit();
+  }
+}
 
 async function handleInvoiceImage(ev) {
   const file = ev.target.files?.[0];
@@ -524,7 +591,7 @@ async function handleInvoiceImage(ev) {
     if (Number(d.amount) > 0) document.getElementById("amount").value = Number(d.amount).toFixed(2);
 
     bar.style.width = "100%";
-    status.textContent = "AI Scan complete — check fields & click Save & Sync!";
+    status.textContent = "AI Scan complete — check fields & click Save & Sync (or Cancel Scan).";
   } catch (err) {
     bar.style.width = "0%";
     status.textContent = "AI Scan error: " + err.message;
@@ -621,6 +688,7 @@ function cancelEdit() {
   document.getElementById("cancelEditBtn").style.display = "none";
   document.getElementById("editBanner").classList.remove("show");
   document.getElementById("formSection").classList.remove("editing");
+  closeOcrBox();
   document.getElementById("date").valueAsDate = new Date();
   syncOptions();
 }
@@ -674,6 +742,15 @@ function editRow(id) {
 }
 
 async function delRow(id) {
+  const target = records.find(x => Number(x.id) === Number(id));
+  const label = target ? (target.invoiceNo || target.item || `#${id}`) : `#${id}`;
+  const ok = await openConfirmModal({
+    title: "Delete Expense Record?",
+    message: `Are you sure you want to delete ${label}? This will also remove it from Google Sheets.`,
+    okText: "Yes, Delete"
+  });
+  if (!ok) return;
+
   records = records.filter(x => Number(x.id) !== Number(id));
   if (Number(document.getElementById("editId").value) === Number(id)) cancelEdit();
   saveCache();
@@ -681,12 +758,6 @@ async function delRow(id) {
   await pushToSheet();
 }
 function toggleTheme() { document.body.classList.toggle("dark"); render(); }
-async function reloadExcelOnly() {
-  records = structuredClone(EXCEL_DATA);
-  saveCache();
-  render();
-  await pushToSheet();
-}
 
 function getFiltered() {
   const fg = document.getElementById("filterGroup").value;
