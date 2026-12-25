@@ -895,7 +895,6 @@ async function exportPDF() {
 function render() {
   refreshFaultDatalists();
   const sumGroup = g => records.filter(r => normalizeDept(r.groupType) === g).reduce((a,b) => a + Number(b.amount || 0), 0);
-  const sumCenter = c => records.filter(r => normalizeCostCenter(r.costCenter, r.groupType) === c).reduce((a,b) => a + Number(b.amount || 0), 0);
   const tSum = sumGroup("Transport"), pSum = sumGroup("Production"), mSum = sumGroup("Marketing");
   document.getElementById("kpiTotal").textContent = fmt(tSum + pSum + mSum);
   document.getElementById("kpiTransport").textContent = fmt(tSum);
@@ -903,9 +902,9 @@ function render() {
   document.getElementById("kpiMarketing").textContent = fmt(mSum);
   document.getElementById("kpiCount").textContent = String(records.length);
 
-  const centers = ["Head Office", "Powder Plant", "Factory"];
-  document.getElementById("deptCards").innerHTML = centers.map(c =>
-    `<div class="mini-metric"><div class="lbl">${c}</div><div class="val">${fmt(sumCenter(c))}</div></div>`
+  const depts = ["Transport", "Production", "Marketing"];
+  document.getElementById("deptCards").innerHTML = depts.map(d =>
+    `<div class="mini-metric"><div class="lbl">${d}</div><div class="val">${fmt(sumGroup(d))}</div></div>`
   ).join("");
 
   const filtered = getFiltered();
