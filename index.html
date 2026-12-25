@@ -7,117 +7,160 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg: #eceef3;
-      --surface: rgba(255, 255, 255, 0.72);
-      --surface-strong: rgba(255, 255, 255, 0.92);
-      --card-2: rgba(241, 244, 249, 0.85);
-      --text: #111827;
-      --muted: #6b7280;
-      --border: rgba(17, 24, 39, 0.08);
-      --accent: #111827;
-      --cta-grad: linear-gradient(95deg, #ff9a62 0%, #f472b6 52%, #c084fc 100%);
-      --lime: #d9f99d;
-      --vehicle: #d97706;
-      --plant: #16a34a;
-      --marketing: #9333ea;
+      /* Exact Reference Palette: Cool Lavender-Grey Glass + Peach/Pink + Neon Lime */
+      --bg: #e4e6ee;
+      --surface: rgba(255, 255, 255, 0.56);
+      --surface-strong: rgba(255, 255, 255, 0.78);
+      --card-2: rgba(226, 228, 236, 0.65);
+      --steel-grad: linear-gradient(125deg, #9fa4b0 0%, #aeb3c0 55%, #b8b8c9 100%);
+      --cta-grad: linear-gradient(110deg, #b5b9c9 0%, #c6bad4 55%, #d9b8d9 100%);
+      --btn-coral: linear-gradient(90deg, #ff9966 0%, #ff6ea8 100%);
+      --btn-slate: #b4b7c4;
+      --lime: #d8ff3e;
+      --text: #1c2029;
+      --muted: #676d7c;
+      --border: rgba(255, 255, 255, 0.75);
+      --border-soft: rgba(28, 32, 41, 0.08);
+      --vehicle: #e07a22;
+      --plant: #1e9e5a;
+      --marketing: #8b5cf6;
       --danger: #dc2626;
       --ok: #15803d;
-      --shadow: 0 18px 40px -22px rgba(15, 23, 42, 0.22);
+      --shadow: 0 18px 42px -24px rgba(55, 50, 82, 0.22);
     }
     body.dark {
-      --bg: #0c1018;
-      --surface: rgba(23, 29, 43, 0.78);
-      --surface-strong: rgba(27, 35, 52, 0.95);
-      --card-2: rgba(15, 20, 31, 0.9);
+      --bg: #0f111a;
+      --surface: rgba(26, 29, 44, 0.76);
+      --surface-strong: rgba(34, 38, 56, 0.92);
+      --card-2: rgba(18, 21, 33, 0.85);
+      --steel-grad: linear-gradient(125deg, #2a2f42 0%, #373c54 100%);
+      --cta-grad: linear-gradient(110deg, #3c3857 0%, #5c436b 100%);
+      --btn-slate: #3a3f54;
       --text: #f3f4f6;
       --muted: #9ca3af;
-      --border: rgba(255, 255, 255, 0.09);
-      --accent: #f3f4f6;
+      --border: rgba(255, 255, 255, 0.12);
+      --border-soft: rgba(255, 255, 255, 0.09);
       --shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.65);
     }
     * { box-sizing: border-box; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
     body {
       margin: 0;
       min-height: 100vh;
+      width: 100%;
       background:
-        radial-gradient(760px 420px at 0% 0%, rgba(255, 166, 120, 0.22), transparent 58%),
-        radial-gradient(720px 440px at 100% 10%, rgba(196, 181, 253, 0.24), transparent 58%),
-        radial-gradient(640px 380px at 55% 100%, rgba(217, 249, 157, 0.16), transparent 60%),
+        radial-gradient(620px 760px at 0% 35%, rgba(255, 198, 182, 0.42), transparent 65%),
+        radial-gradient(680px 680px at 100% 30%, rgba(206, 184, 224, 0.45), transparent 65%),
+        radial-gradient(640px 420px at 55% 100%, rgba(212, 220, 240, 0.55), transparent 60%),
         var(--bg);
       color: var(--text);
-      padding: 22px;
+      padding: 18px 24px;
     }
-    .wrap { max-width: 1320px; margin: 0 auto; }
+    /* FULL LAPTOP SCREEN WIDTH */
+    .wrap {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+    }
 
     .hero-shell {
       background: var(--surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
       border: 1px solid var(--border);
       border-radius: 26px;
-      padding: 22px 24px;
+      padding: 20px 26px;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
     }
     .hero-top {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border);
+      gap: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border-soft);
     }
     .brand-banner { display: flex; align-items: center; gap: 16px; }
     .logo-ring {
       width: 68px; height: 68px; border-radius: 999px; background: var(--surface-strong);
-      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
-      padding: 6px; box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.25); flex-shrink: 0;
+      border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
+      padding: 6px; box-shadow: 0 10px 24px -10px rgba(40, 44, 66, 0.25); flex-shrink: 0;
     }
     .brand-logo-img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .hero-kicker { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-    .hero-kpi { font-size: clamp(1.55rem, 2.8vw, 2.25rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin-top: 3px; font-variant-numeric: tabular-nums; }
-    .hero-sub { font-size: 0.84rem; color: var(--muted); margin-top: 5px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pill-tag { background: var(--lime); color: #1a2e05; font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .hero-kpi { font-size: clamp(1.65rem, 2.8vw, 2.4rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .hero-sub { font-size: 0.84rem; color: var(--muted); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill-tag {
+      background: var(--lime); color: #1c2029; font-size: 0.68rem; font-weight: 800;
+      padding: 3px 9px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
 
-    .hero-stats { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .stats-table { font-size: 0.78rem; color: var(--muted); line-height: 1.55; text-align: right; }
-    .stats-table strong { color: var(--text); font-weight: 700; margin-left: 8px; }
-    .ring-badge { width: 74px; height: 74px; border-radius: 999px; background: conic-gradient(#111827 0 74%, rgba(107, 114, 128, 0.18) 74% 100%); display: flex; align-items: center; justify-content: center; padding: 5px; }
-    body.dark .ring-badge { background: conic-gradient(#f3f4f6 0 74%, rgba(255, 255, 255, 0.14) 74% 100%); }
-    .ring-inner { width: 100%; height: 100%; border-radius: 999px; background: var(--surface-strong); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
-    .ring-inner span { font-size: 0.58rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
-    .ring-inner strong { font-size: 1.05rem; font-weight: 800; }
+    .hero-stats { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .stats-table { font-size: 0.8rem; color: var(--muted); line-height: 1.65; text-align: right; }
+    .stats-table strong { color: var(--text); font-weight: 700; margin-left: 10px; }
+    .ring-badge {
+      width: 78px; height: 78px; border-radius: 999px;
+      background: conic-gradient(#c6bad4 0 38%, #ff9966 38% 58%, rgba(160, 165, 184, 0.45) 58% 100%);
+      display: flex; align-items: center; justify-content: center; padding: 5px;
+      box-shadow: 0 8px 20px -10px rgba(70, 62, 100, 0.35);
+    }
+    .ring-inner {
+      width: 100%; height: 100%; border-radius: 999px;
+      background: linear-gradient(145deg, #c2c6d4, #d9d6e4);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      line-height: 1.05; color: #1c2029;
+    }
+    .ring-inner span { font-size: 0.56rem; text-transform: uppercase; color: #4b5060; font-weight: 800; letter-spacing: 0.06em; }
+    .ring-inner strong { font-size: 1.2rem; font-weight: 800; margin-top: 2px; }
 
-    .bento-row { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 14px; margin-top: 16px; }
-    .bento-dept { background: var(--card-2); border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    .mini-metric { background: var(--surface-strong); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .mini-metric .lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
-    .mini-metric .val { font-size: 0.98rem; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
-    .bento-cta { background: var(--cta-grad); border-radius: 20px; padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; color: #ffffff; }
-    .cta-title { font-size: 1.15rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
-    .cta-sub { font-size: 0.78rem; opacity: 0.92; margin-top: 2px; }
+    .bento-row { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; margin-top: 16px; }
+    .bento-dept {
+      background: var(--steel-grad);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 22px; padding: 16px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+      color: #ffffff;
+    }
+    .mini-metric {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 16px; padding: 14px;
+    }
+    .mini-metric .lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.85); font-weight: 700; }
+    .mini-metric .val { font-size: 1.08rem; font-weight: 800; margin-top: 6px; color: #ffffff; font-variant-numeric: tabular-nums; }
+
+    .bento-cta {
+      background: var(--cta-grad);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 22px; padding: 18px 22px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+      color: #ffffff;
+    }
+    .cta-title { font-size: 1.3rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #ffffff; }
+    .cta-sub { font-size: 0.8rem; color: rgba(255, 255, 255, 0.9); margin-top: 3px; }
 
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
     button, select, input, textarea {
-      background: var(--surface-strong); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 13px; border-radius: 999px; font-size: 0.84rem; transition: 0.16s ease;
+      background: var(--surface-strong); color: var(--text); border: 1px solid var(--border-soft);
+      padding: 9px 14px; border-radius: 999px; font-size: 0.84rem; transition: 0.16s ease;
     }
-    input, select, textarea { border-radius: 13px; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: rgba(15, 23, 42, 0.35); box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.2); }
+    input, select, textarea { border-radius: 14px; background: rgba(255, 255, 255, 0.88); }
+    body.dark input, body.dark select, body.dark textarea { background: rgba(22, 26, 40, 0.9); color: var(--text); }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #c084fc; box-shadow: 0 0 0 3px rgba(255, 110, 168, 0.22); }
     button { cursor: pointer; font-weight: 700; white-space: nowrap; }
-    button:hover { transform: translateY(-1px); filter: brightness(1.03); }
-    button.primary { background: #111827; color: #ffffff; border: none; }
-    body.dark button.primary { background: #f3f4f6; color: #0c1018; }
-    button.sync-btn { background: rgba(255, 255, 255, 0.95); color: #111827; border: none; }
-    button.pdf-btn { background: var(--lime); color: #1a2e05; border: none; }
-    button.scan-btn { background: linear-gradient(90deg, #f59e0b, #ec4899); color: #ffffff; border: none; }
-    button.danger { background: rgba(220, 38, 38, 0.12); color: var(--danger); border-color: rgba(220, 38, 38, 0.25); }
-    button.ghost { background: transparent; color: var(--muted); }
-    .btn-sm { padding: 6px 11px; font-size: 0.76rem; }
+    button:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    button.primary { background: var(--btn-coral); color: #ffffff; border: none; box-shadow: 0 8px 18px -8px rgba(255, 110, 168, 0.55); }
+    button.scan-btn { background: var(--btn-coral); color: #ffffff; border: none; box-shadow: 0 8px 18px -8px rgba(255, 110, 168, 0.55); }
+    button.sync-btn { background: rgba(255, 255, 255, 0.92); color: #1c2029; border: 1px solid rgba(255,255,255,0.9); }
+    button.pdf-btn { background: var(--lime); color: #1c2029; border: none; }
+    button.slate-btn { background: var(--btn-slate); color: #ffffff; border: none; }
+    button.danger { background: rgba(220, 38, 38, 0.12); color: var(--danger); border-color: rgba(220, 38, 38, 0.22); }
+    button.ghost { background: transparent; color: var(--muted); border-color: transparent; }
+    .btn-sm { padding: 6px 12px; font-size: 0.76rem; }
 
     .sync-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      background: var(--surface); backdrop-filter: blur(14px); border: 1px solid var(--border);
-      border-radius: 16px; padding: 10px 16px; margin-bottom: 16px; font-size: 0.84rem;
+      background: var(--surface); backdrop-filter: blur(18px); border: 1px solid var(--border);
+      border-radius: 16px; padding: 11px 18px; margin-bottom: 16px; font-size: 0.84rem;
     }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 8px; background: var(--muted); }
     .dot.ok { background: var(--ok); }
@@ -125,46 +168,46 @@
     .dot.err { background: var(--danger); }
 
     .card {
-      background: var(--surface); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border); border-radius: 22px; padding: 18px; box-shadow: var(--shadow);
+      background: var(--surface); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border); border-radius: 24px; padding: 20px 22px; box-shadow: var(--shadow);
     }
-    .card.editing { border-color: #a855f7; box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.25), var(--shadow); }
-    .form-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
-    .edit-pill { display: none; background: var(--lime); color: #1a2e05; padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+    .card.editing { border-color: #ff6ea8; box-shadow: 0 0 0 2px rgba(255, 110, 168, 0.3), var(--shadow); }
+    .form-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .edit-pill { display: none; background: var(--lime); color: #1c2029; padding: 4px 12px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; }
     .edit-pill.show { display: inline-flex; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; align-items: center; }
     .form-btns { display: flex; gap: 8px; align-items: center; }
 
-    /* OCR Scan Box */
+    /* AI Scan Review Box */
     .ocr-box {
-      display: none; margin-top: 14px; padding: 14px; border-radius: 16px;
-      background: var(--card-2); border: 1px dashed rgba(168, 85, 247, 0.45);
+      display: none; margin-top: 14px; padding: 14px; border-radius: 18px;
+      background: var(--card-2); border: 1px dashed rgba(255, 110, 168, 0.55);
     }
     .ocr-box.show { display: block; }
-    .ocr-grid { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: start; }
-    .ocr-preview { width: 100%; max-height: 190px; object-fit: contain; border-radius: 12px; background: #fff; border: 1px solid var(--border); }
-    .ocr-progress { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.22); overflow: hidden; margin: 8px 0; }
-    .ocr-bar { height: 100%; width: 0%; background: var(--cta-grad); transition: width 0.2s ease; }
-    .ocr-raw { width: 100%; min-height: 92px; font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .ocr-grid { display: grid; grid-template-columns: 240px 1fr; gap: 14px; align-items: start; }
+    .ocr-preview { width: 100%; max-height: 200px; object-fit: contain; border-radius: 12px; background: #fff; border: 1px solid var(--border-soft); }
+    .ocr-progress { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.25); overflow: hidden; margin: 8px 0; }
+    .ocr-bar { height: 100%; width: 0%; background: var(--btn-coral); transition: width 0.25s ease; }
+    .ocr-raw { width: 100%; min-height: 120px; font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-    .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin: 16px 0; }
+    .charts { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin: 16px 0; }
     .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    .filters input { min-width: 210px; flex: 1; }
-    .table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-strong); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    th { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.07em; background: var(--card-2); position: sticky; top: 0; white-space: nowrap; }
-    tbody tr:hover { background: rgba(192, 132, 252, 0.07); }
+    .filters input { min-width: 220px; flex: 1; }
+    .table-wrap { overflow-x: auto; border-radius: 18px; border: 1px solid var(--border-soft); background: var(--surface-strong); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; background: var(--card-2); position: sticky; top: 0; white-space: nowrap; }
+    tbody tr:hover { background: rgba(201, 190, 214, 0.22); }
     .nowrap { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
     .row-actions { display: inline-flex; gap: 6px; white-space: nowrap; }
     .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; display: inline-block; }
-    .b-transport { background: rgba(245, 158, 11, 0.16); color: var(--vehicle); }
-    .b-production { background: rgba(22, 163, 74, 0.16); color: var(--plant); }
-    .b-marketing { background: rgba(147, 51, 234, 0.16); color: var(--marketing); }
+    .b-transport { background: rgba(224, 122, 34, 0.16); color: var(--vehicle); }
+    .b-production { background: rgba(30, 158, 90, 0.16); color: var(--plant); }
+    .b-marketing { background: rgba(139, 92, 246, 0.16); color: var(--marketing); }
     .status-msg, .hint { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
 
-    @media (max-width: 900px) { .bento-row, .ocr-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .bento-row, .charts, .ocr-grid { grid-template-columns: 1fr; } }
     @media (max-width: 640px) {
       body { padding: 10px; }
       .bento-dept { grid-template-columns: 1fr; }
@@ -190,14 +233,14 @@
             alt="Sola Logo"
             onerror="this.style.display='none'; document.getElementById('solaLogoFallback').style.display='inline-flex';"
           />
-          <span id="solaLogoFallback" style="display:none;font-weight:900;font-style:italic;color:#b45309;">Sola</span>
+          <span id="solaLogoFallback" style="display:none;font-weight:900;font-style:italic;color:#1c2029;">Sola</span>
         </div>
         <div>
           <div class="hero-kicker">Sola Chemical Company (Pvt) Ltd. • Engineering &amp; Maintenance</div>
           <div class="hero-kpi" id="kpiTotal">LKR 0</div>
           <div class="hero-sub">
             <span class="pill-tag">MaintTrack Pro</span>
-            <span>Live Google Sheets Sync + OCR Scan</span>
+            <span>Live Google Sheets Sync + Gemini AI Scan</span>
           </div>
         </div>
       </div>
@@ -222,15 +265,15 @@
       <div class="bento-cta">
         <div>
           <div class="cta-title">Maintenance Cloud</div>
-          <div class="cta-sub">Sync records, scan bills with camera, export PDF</div>
+          <div class="cta-sub">Sync records, scan bills with Gemini AI, export PDF</div>
         </div>
         <div class="actions">
           <button class="scan-btn" onclick="triggerInvoiceScan()">Scan Invoice</button>
           <button class="sync-btn" onclick="pullFromSheet(true)">Sync Now</button>
-          <button class="primary" onclick="pushToSheet()">Push Excel</button>
+          <button class="slate-btn" onclick="pushToSheet()">Push Excel</button>
           <button class="pdf-btn" onclick="exportPDF()">Export PDF</button>
-          <button onclick="exportCSV()">CSV</button>
-          <button onclick="toggleTheme()">Theme</button>
+          <button class="sync-btn" onclick="exportCSV()">CSV</button>
+          <button class="sync-btn" onclick="toggleTheme()">Theme</button>
           <button class="danger" onclick="reloadExcelOnly()">Reset</button>
         </div>
       </div>
@@ -246,9 +289,9 @@
 
   <section class="card" id="formSection" style="margin-bottom:16px">
     <div class="form-head">
-      <h3 style="margin:0;font-size:1rem">Add / Edit Maintenance Expense</h3>
+      <h3 style="margin:0;font-size:1rem;letter-spacing:0.02em;text-transform:uppercase">Add / Edit Maintenance Expense</h3>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button type="button" class="btn-sm scan-btn" onclick="triggerInvoiceScan()">Photo / OCR Auto-Fill</button>
+        <button type="button" class="btn-sm scan-btn" onclick="triggerInvoiceScan()">AI Scan Invoice</button>
         <span class="edit-pill" id="editBanner">Editing Record</span>
       </div>
     </div>
@@ -282,18 +325,15 @@
 
     <div class="ocr-box" id="ocrBox">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong style="font-size:0.88rem" id="ocrStatus">OCR Scanner Ready</strong>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="btn-sm" onclick="reparseOcrText()">Re-Parse Text</button>
-          <button type="button" class="btn-sm ghost" onclick="closeOcrBox()">Hide</button>
-        </div>
+        <strong style="font-size:0.88rem" id="ocrStatus">Gemini AI Scanner Ready</strong>
+        <button type="button" class="btn-sm ghost" onclick="closeOcrBox()">Hide</button>
       </div>
       <div class="ocr-progress"><div class="ocr-bar" id="ocrBar"></div></div>
       <div class="ocr-grid">
         <img id="ocrPreview" class="ocr-preview" alt="Invoice preview" />
         <div>
-          <textarea id="ocrRawText" class="ocr-raw" placeholder="Scanned invoice text appears here (you can also paste WhatsApp/bill text and click Re-Parse Text)..."></textarea>
-          <div class="hint" style="margin-top:6px">Auto-fill is a draft — verify <strong>Invoice No.</strong>, <strong>Date</strong>, and <strong>Amount</strong> before clicking <strong>Save &amp; Sync</strong>.</div>
+          <textarea id="ocrRawText" class="ocr-raw" readonly placeholder="AI extracted JSON details will appear here..."></textarea>
+          <div class="hint" style="margin-top:6px">Verify the auto-filled fields above, then click <strong>Save &amp; Sync</strong>.</div>
         </div>
       </div>
     </div>
@@ -439,6 +479,7 @@ function closeOcrBox() { document.getElementById("ocrBox").classList.remove("sho
 async function handleInvoiceImage(ev) {
   const file = ev.target.files?.[0];
   if (!file) return;
+
   const box = document.getElementById("ocrBox");
   const preview = document.getElementById("ocrPreview");
   const status = document.getElementById("ocrStatus");
@@ -447,107 +488,66 @@ async function handleInvoiceImage(ev) {
 
   box.classList.add("show");
   preview.src = URL.createObjectURL(file);
-  bar.style.width = "10%";
-  status.textContent = "Scanning invoice with OCR...";
+  bar.style.width = "25%";
+  status.textContent = "Optimizing photo & scanning with Gemini AI...";
   rawEl.value = "";
 
   try {
-    if (!window.Tesseract) throw new Error("OCR library not loaded");
-    const result = await Tesseract.recognize(file, "eng", {
-      logger: m => {
-        if (m.status === "recognizing text" && typeof m.progress === "number") {
-          const pct = Math.min(98, Math.round(15 + m.progress * 83));
-          bar.style.width = pct + "%";
-          status.textContent = `Reading text... ${Math.round(m.progress * 100)}%`;
-        }
-      }
+    const { base64, mimeType } = await compressImageToBase64(file, 1280, 0.82);
+    bar.style.width = "55%";
+
+    const res = await fetch(SHEET_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "scanInvoice",
+        imageBase64: base64,
+        mimeType
+      })
     });
-    const text = String(result?.data?.text || "").trim();
-    rawEl.value = text;
+
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Scan failed");
+
+    const d = json.data || {};
+    rawEl.value = JSON.stringify(d, null, 2);
+
+    if (d.date) document.getElementById("date").value = d.date;
+    if (d.invoiceNo) document.getElementById("invoiceNo").value = d.invoiceNo;
+    if (d.groupType && ["Transport", "Production", "Marketing"].includes(d.groupType)) {
+      document.getElementById("groupType").value = d.groupType;
+      syncOptions(true);
+    }
+    if (d.category) document.getElementById("category").value = d.category;
+    if (d.description) document.getElementById("breakdownReason").value = d.description;
+    if (d.item) document.getElementById("item").value = d.item;
+    if (Number(d.amount) > 0) document.getElementById("amount").value = Number(d.amount).toFixed(2);
+
     bar.style.width = "100%";
-    parseInvoiceText(text);
-    status.textContent = "OCR complete — review fields below";
+    status.textContent = "AI Scan complete — check fields & click Save & Sync!";
   } catch (err) {
     bar.style.width = "0%";
-    status.textContent = "OCR failed — paste text manually and click Re-Parse Text";
+    status.textContent = "AI Scan error: " + err.message;
   } finally {
     ev.target.value = "";
   }
 }
 
-function reparseOcrText() {
-  const text = document.getElementById("ocrRawText").value || "";
-  parseInvoiceText(text);
-  document.getElementById("ocrStatus").textContent = "Re-parsed text into form";
-}
-
-function parseInvoiceText(text) {
-  const clean = String(text || "");
-  const upper = clean.toUpperCase();
-
-  // 1. Invoice No.
-  const invMatch =
-    upper.match(/\b(?:INV|INVOICE|BILL|CHIN|AGAL)[-\s#:]*[A-Z0-9-]{2,14}\b/) ||
-    upper.match(/\b[A-Z]{2,5}\d{2,4}[-/]\d{3,6}\b/);
-  if (invMatch) {
-    document.getElementById("invoiceNo").value = invMatch[0].replace(/^INVOICE[:\s-]*/i, "").trim();
-  }
-
-  // 2. Date (YYYY-MM-DD or DD/MM/YYYY or DD-MM-YYYY)
-  const isoMatch = clean.match(/\b(20\d{2})[-/.](0?[1-9]|1[0-2])[-/.](0?[1-9]|[12]\d|3[01])\b/);
-  const dmyMatch = clean.match(/\b(0?[1-9]|[12]\d|3[01])[-/.](0?[1-9]|1[0-2])[-/.](20\d{2})\b/);
-  if (isoMatch) {
-    document.getElementById("date").value = `${isoMatch[1]}-${isoMatch[2].padStart(2,"0")}-${isoMatch[3].padStart(2,"0")}`;
-  } else if (dmyMatch) {
-    document.getElementById("date").value = `${dmyMatch[3]}-${dmyMatch[2].padStart(2,"0")}-${dmyMatch[1].padStart(2,"0")}`;
-  }
-
-  // 3. Amount (prefer line with TOTAL/GRAND/NET/AMOUNT/LKR/RS)
-  const lines = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-  const extractNums = s => [...s.matchAll(/\b\d{1,3}(?:,\d{3})*(?:\.\d{1,2})?\b/g)]
-    .map(m => Number(m[0].replace(/,/g, "")))
-    .filter(n => Number.isFinite(n) && n >= 100 && n < 50000000);
-
-  let bestAmount = 0;
-  for (const line of lines) {
-    if (/(TOTAL|GRAND|NET|BALANCE|AMOUNT|RS\.?|LKR)/i.test(line)) {
-      const nums = extractNums(line);
-      if (nums.length) bestAmount = Math.max(bestAmount, ...nums);
-    }
-  }
-  if (!bestAmount) {
-    const allNums = extractNums(clean);
-    if (allNums.length) bestAmount = Math.max(...allNums);
-  }
-  if (bestAmount) document.getElementById("amount").value = bestAmount.toFixed(2);
-
-  // 4. Vehicle / Vendor hints
-  const vehMatch = upper.match(/\b(?:DAI|BKA|LH|WP|CP|NP|NC|SP|SG|UP|NW)-\d{4}\b|\b\d{2}-\d{4}\b/);
-  if (vehMatch) {
-    document.getElementById("groupType").value = "Transport";
-    syncOptions(true);
-    document.getElementById("costCenter").value = "Vehicle Fleet";
-    document.getElementById("item").value = vehMatch[0];
-  }
-
-  const vendorHints = [
-    ["DILHARA", "Full service — Dilhara service center"],
-    ["JANAKA", "Full service — Janaka motors"],
-    ["MASTER", "Suspension & bearings / brakes / steering — Master mech"],
-    ["ALUGREAT", "Display — Alugreat"],
-    ["SURANGA", "Display — Suranga"]
-  ];
-  for (const [key, label] of vendorHints) {
-    if (upper.includes(key)) {
-      document.getElementById("breakdownReason").value = label;
-      if (key === "ALUGREAT" || key === "SURANGA") {
-        document.getElementById("groupType").value = "Marketing";
-        syncOptions(true);
-        document.getElementById("costCenter").value = "Marketing";
-      }
-      break;
-    }
-  }
+function compressImageToBase64(file, maxWidth = 1280, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxWidth / img.width);
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", quality);
+      resolve({ base64: dataUrl.split(",")[1], mimeType: "image/jpeg" });
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
 }
 
 async function pullFromSheet(showToast = false) {
@@ -785,13 +785,13 @@ async function exportPDF() {
       const tempChart = new Chart(tempCanvas, {
         type: isDoughnut ? "doughnut" : "bar",
         data: isDoughnut
-          ? { labels: ["Transport", "Production Combined", "Marketing"], datasets: [{ data: [tSum, pSum, mSum], backgroundColor: ["#f59e0b", "#22c55e", "#a855f7"], borderColor: "#ffffff", borderWidth: 2 }] }
+          ? { labels: ["Transport", "Production Combined", "Marketing"], datasets: [{ data: [tSum, pSum, mSum], backgroundColor: ["#ff9966", "#5ec28c", "#c4a3d9"], borderColor: "#ffffff", borderWidth: 2 }] }
           : {
               labels: months,
               datasets: [
-                { label: "Transport", data: months.map(m => byMG(m, "Transport")), backgroundColor: "#f59e0b" },
-                { label: "Production", data: months.map(m => byMG(m, "Production")), backgroundColor: "#22c55e" },
-                { label: "Marketing", data: months.map(m => byMG(m, "Marketing")), backgroundColor: "#a855f7" }
+                { label: "Transport", data: months.map(m => byMG(m, "Transport")), backgroundColor: "#ff9966" },
+                { label: "Production", data: months.map(m => byMG(m, "Production")), backgroundColor: "#5ec28c" },
+                { label: "Marketing", data: months.map(m => byMG(m, "Marketing")), backgroundColor: "#c4a3d9" }
               ]
             },
         options: {
@@ -935,8 +935,8 @@ function render() {
 
 function drawCharts(tSum, pSum, mSum) {
   const isDark = document.body.classList.contains("dark");
-  const tickColor = isDark ? "#cbd5e1" : "#374151";
-  const gridColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(17,24,39,0.07)";
+  const tickColor = isDark ? "#cbd5e1" : "#4b5060";
+  const gridColor = isDark ? "rgba(255,255,255,0.08)" : "rgba(28,32,41,0.06)";
   const months = [...new Set(records.map(r => (r.date || "").slice(0,7)).filter(Boolean))].sort();
   const byMG = (m, g) => records.filter(r => (r.date || "").startsWith(m) && normalizeDept(r.groupType) === g).reduce((a,b) => a + Number(b.amount || 0), 0);
   trendChart?.destroy();
@@ -945,9 +945,9 @@ function drawCharts(tSum, pSum, mSum) {
     data: {
       labels: months,
       datasets: [
-        { label: "Transport", data: months.map(m => byMG(m,"Transport")), backgroundColor: "#f59e0b", borderRadius: 8 },
-        { label: "Production", data: months.map(m => byMG(m,"Production")), backgroundColor: "#22c55e", borderRadius: 8 },
-        { label: "Marketing", data: months.map(m => byMG(m,"Marketing")), backgroundColor: "#a855f7", borderRadius: 8 }
+        { label: "Transport", data: months.map(m => byMG(m,"Transport")), backgroundColor: "#ff9966", borderRadius: 8 },
+        { label: "Production", data: months.map(m => byMG(m,"Production")), backgroundColor: "#9da4b4", borderRadius: 8 },
+        { label: "Marketing", data: months.map(m => byMG(m,"Marketing")), backgroundColor: "#cfa3d6", borderRadius: 8 }
       ]
     },
     options: { responsive: true, plugins: { title: { display: true, text: "Monthly Spend by Department (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } }, scales: { x: { ticks: { color: tickColor }, grid: { color: gridColor } }, y: { ticks: { color: tickColor }, grid: { color: gridColor } } } }
@@ -955,8 +955,8 @@ function drawCharts(tSum, pSum, mSum) {
   splitChart?.destroy();
   splitChart = new Chart(document.getElementById("splitChart"), {
     type: "doughnut",
-    data: { labels: ["Transport", "Production Combined", "Marketing"], datasets: [{ data: [tSum, pSum, mSum], backgroundColor: ["#f59e0b","#22c55e","#a855f7"], borderWidth: 0 }] },
-    options: { responsive: true, cutout: "64%", plugins: { title: { display: true, text: "Total Split (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } } }
+    data: { labels: ["Transport", "Production Combined", "Marketing"], datasets: [{ data: [tSum, pSum, mSum], backgroundColor: ["#ff9966","#9da4b4","#cfa3d6"], borderWidth: 0 }] },
+    options: { responsive: true, cutout: "66%", plugins: { title: { display: true, text: "Total Split (LKR)", color: tickColor }, legend: { labels: { color: tickColor } } } }
   });
 }
 
